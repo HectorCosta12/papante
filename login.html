@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Login | D-ESMC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700;900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: { extend: {
+      colors: { primary: "#4ca64c", "background-light": "#f6f6f8", "background-dark": "#101622" },
+      fontFamily: { display: ["Lexend","sans-serif"] }
+    }}
+  }
+</script>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark min-h-screen flex">
+
+<!-- Painel esquerdo -->
+<div class="hidden lg:flex w-1/2 relative bg-[#4ca64c] overflow-hidden">
+  <div class="absolute inset-0 bg-cover bg-center opacity-25"
+       style="background-image:url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200')"></div>
+  <div class="relative z-10 flex flex-col justify-end p-16 text-white h-full">
+    <div class="flex items-center gap-3 mb-8">
+      <span class="material-symbols-outlined text-4xl">school</span>
+      <h1 class="text-3xl font-black">D-ESMC</h1>
+    </div>
+    <h2 class="text-5xl font-black leading-tight mb-4">Capacitar o<br/>futuro da<br/>aprendizagem.</h2>
+    <p class="text-lg text-white/80 max-w-sm">Portal digital oficial da Escola Secundária Marques de Castilho.</p>
+    <div class="mt-10 flex gap-10">
+      <div><p class="text-3xl font-black">2.5k+</p><p class="text-xs opacity-70 uppercase tracking-widest mt-1">Alunos</p></div>
+      <div><p class="text-3xl font-black">150+</p><p class="text-xs opacity-70 uppercase tracking-widest mt-1">Professores</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Painel direito -->
+<div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white dark:bg-slate-900">
+  <div class="w-full max-w-md space-y-6">
+
+    <!-- Logo mobile -->
+    <div class="lg:hidden flex items-center gap-2">
+      <span class="material-symbols-outlined text-[#4ca64c] text-4xl">school</span>
+      <h1 class="text-2xl font-black text-slate-800 dark:text-white">D-ESMC</h1>
+    </div>
+
+    <div>
+      <h2 class="text-3xl font-black text-slate-900 dark:text-white">Bem-vindo de volta</h2>
+      <p class="text-slate-500 dark:text-slate-400 mt-1 text-sm">Introduza as suas credenciais para aceder à conta.</p>
+    </div>
+
+    <!-- Selector de papel -->
+    <div class="flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl gap-1">
+      <label class="flex-1 cursor-pointer">
+        <input checked class="peer hidden" name="role" type="radio" value="student"/>
+        <div class="flex items-center justify-center py-2.5 rounded-lg text-slate-500 text-sm font-semibold transition-all peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:text-[#4ca64c] peer-checked:shadow">
+          <span class="material-symbols-outlined mr-1 text-lg">person</span>Aluno
+        </div>
+      </label>
+      <label class="flex-1 cursor-pointer">
+        <input class="peer hidden" name="role" type="radio" value="teacher"/>
+        <div class="flex items-center justify-center py-2.5 rounded-lg text-slate-500 text-sm font-semibold transition-all peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:text-[#4ca64c] peer-checked:shadow">
+          <span class="material-symbols-outlined mr-1 text-lg">co_present</span>Professor
+        </div>
+      </label>
+      <label class="flex-1 cursor-pointer">
+        <input class="peer hidden" name="role" type="radio" value="admin"/>
+        <div class="flex items-center justify-center py-2.5 rounded-lg text-slate-500 text-sm font-semibold transition-all peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:text-[#4ca64c] peer-checked:shadow">
+          <span class="material-symbols-outlined mr-1 text-lg">admin_panel_settings</span>Admin
+        </div>
+      </label>
+    </div>
+
+    <!-- Alertas -->
+    <div id="error-box" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+      <span class="material-symbols-outlined text-lg shrink-0">error</span>
+      <span id="error-msg"></span>
+    </div>
+    <div id="success-box" class="hidden bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+      <span class="material-symbols-outlined text-lg shrink-0">check_circle</span>
+      <span id="success-msg"></span>
+    </div>
+
+    <!-- Formulário -->
+    <div class="space-y-4">
+      <div>
+        <label class="text-sm font-semibold text-slate-700 dark:text-slate-300 block mb-1.5">Correio Eletrónico</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+          <input id="email" type="email" placeholder="nome@esmc.pt"
+            onkeydown="if(event.key===' '||event.code==='Space')event.preventDefault()"
+            class="w-full pl-12 pr-4 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none transition text-sm"/>
+        </div>
+      </div>
+
+      <div>
+        <div class="mb-1.5">
+          <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Palavra-passe</label>
+        </div>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+          <input id="password" type="password" placeholder="••••••••"
+            class="w-full pl-12 pr-12 py-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-green-500/30 focus:border-green-500 outline-none transition text-sm"/>
+          <button type="button" id="eye-btn" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <span class="material-symbols-outlined" id="eye">visibility</span>
+          </button>
+        </div>
+      </div>
+
+<button id="login-btn"
+        class="w-full bg-[#4ca64c] hover:bg-[#3d8f3d] text-white font-bold py-4 rounded-xl shadow-lg shadow-green-500/20 transition flex items-center justify-center gap-2 group">
+        <span id="btn-text">Entrar</span>
+        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" id="btn-icon">arrow_forward</span>
+        <svg id="spinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="pt-4 text-center border-t border-slate-100 dark:border-slate-800">
+      <p class="text-slate-600 dark:text-slate-400 text-sm">Ainda não tem conta?
+        <a href="register.html" class="text-[#4ca64c] font-bold hover:underline">Registe-se aqui</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPT type="module" — obrigatório para Firebase funcionar
+════════════════════════════════════════════════════════════ -->
+<script type="module">
+
+// ── IMPORTAÇÕES FIREBASE ──────────────────────────────────────
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── CREDENCIAIS — copie do Firebase Console ───────────────────
+// ⚙️ → Definições do projecto → Your apps → SDK setup
+const firebaseConfig = {
+  apiKey:            "AIzaSyBvgOxRdAyknjVgsL1D3zACAVTbZXHD718",
+  authDomain:        "d-esmc.firebaseapp.com",
+  projectId:         "d-esmc",
+  storageBucket:     "d-esmc.appspot.com",
+  messagingSenderId: "294329834193",
+  appId:             "1:294329834193:web:364a5e921261d4edf8c3f0",
+};
+
+// ── INICIALIZAR ───────────────────────────────────────────────
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── UTILITÁRIOS UI ────────────────────────────────────────────
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  document.getElementById('error-msg').textContent = msg;
+  box.classList.remove('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+}
+function showSuccess(msg) {
+  const box = document.getElementById('success-box');
+  document.getElementById('success-msg').textContent = msg;
+  box.classList.remove('hidden');
+  document.getElementById('error-box').classList.add('hidden');
+}
+function setLoading(on) {
+  document.getElementById('btn-text').textContent = on ? 'A entrar...' : 'Entrar';
+  document.getElementById('btn-icon').classList.toggle('hidden', on);
+  document.getElementById('spinner').classList.toggle('hidden', !on);
+  document.getElementById('login-btn').disabled = on;
+}
+
+// Toggle visibilidade da palavra-passe
+document.getElementById('eye-btn').addEventListener('click', () => {
+  const inp = document.getElementById('password');
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  document.getElementById('eye').textContent = show ? 'visibility_off' : 'visibility';
+});
+
+// ── ENTRAR ────────────────────────────────────────────────────
+document.getElementById('login-btn').addEventListener('click', async () => {
+  document.getElementById('error-box').classList.add('hidden');
+
+  const email    = document.getElementById('email').value.trim().toLowerCase();
+  const password = document.getElementById('password').value;
+  const roleSeleccionado = document.querySelector('input[name="role"]:checked').value;
+
+  // Validação básica
+  if (!email)    return showError('Introduza o seu email.');
+  if (!password) return showError('Introduza a sua palavra-passe.');
+
+  setLoading(true);
+
+  try {
+    // ── 1. Autentica email + palavra-passe no Firebase Auth ───
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    const user  = cred.user;
+
+    // ── 2. Lê os dados do Firestore (nome, telemóvel, role…) ──
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+
+    if (!userSnap.exists()) {
+      // Conta existe no Auth mas não no Firestore — situação rara
+      showError('Conta encontrada mas sem dados de perfil. Contacte a administração.');
+      setLoading(false);
+      return;
+    }
+
+    const dados = userSnap.data();
+
+    // ── 3. Verifica se o tipo seleccionado corresponde ao da BD
+    if (dados.role !== roleSeleccionado) {
+      const NOMES = { student:'Aluno', teacher:'Professor', admin:'Administrador' };
+      showError(`Esta conta é do tipo "${NOMES[dados.role] || dados.role}". Seleccione o tipo correcto.`);
+      setLoading(false);
+      return;
+    }
+
+    // ── 4. Guarda sessão no browser ───────────────────────────
+    const sessao = {
+      uid:   user.uid,
+      name:  dados.name  || user.displayName || '',
+      email: dados.email || user.email,
+      phone: dados.phone || '',
+      role:  dados.role,
+      turma: dados.turma || '',
+    };
+    sessionStorage.setItem('castilho_user', JSON.stringify(sessao));
+
+    // ── 5. Redirige para o dashboard ──────────────────────────
+    // Substituir histórico para impedir voltar atrás sem autenticação
+    history.replaceState({ isAuthenticated: true }, '', 'index.html');
+    window.location.href = 'index.html';
+
+  } catch (err) {
+    console.error('Firebase login error:', err.code, err.message);
+    const ERROS = {
+      'auth/user-not-found':        'Não existe nenhuma conta com este email.',
+      'auth/wrong-password':        'Palavra-passe incorrecta.',
+      'auth/invalid-credential':    'Email ou palavra-passe incorrectos.',
+      'auth/invalid-email':         'O formato do email não é válido.',
+      'auth/user-disabled':         'Esta conta foi desactivada. Contacte a administração.',
+      'auth/too-many-requests':     'Demasiadas tentativas falhadas. Aguarde uns minutos.',
+      'auth/network-request-failed':'Sem ligação à internet. Verifique a sua rede.',
+    };
+    showError(ERROS[err.code] || `Erro (${err.code}): ${err.message}`);
+    setLoading(false);
+  }
+});
+
+// ── RECUPERAR PALAVRA-PASSE ───────────────────────────────────
+// ── TECLA ENTER ACCIONA O BOTÃO ENTRAR ───────────────────────
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    document.getElementById('login-btn').click();
+  }
+});
+
+document.getElementById('forgot-btn').addEventListener('click', async () => {
+  const email = document.getElementById('email').value.trim();
+  if (!email) {
+    showError('Introduza o seu email antes de clicar em "Esqueceu-se?".');
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showSuccess(`Email de recuperação enviado para ${email}. Verifique a sua caixa de entrada.`);
+  } catch (err) {
+    const ERROS = {
+      'auth/user-not-found': 'Não existe nenhuma conta com este email.',
+      'auth/invalid-email':  'O formato do email não é válido.',
+    };
+    showError(ERROS[err.code] || 'Não foi possível enviar o email de recuperação.');
+  }
+});
+
+</script>
+</body>
+</html>

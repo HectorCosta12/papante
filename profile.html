@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Perfil | Castilho Plus</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode:"class",
+    theme:{ extend:{
+      colors:{ primary:"#4ca64c","background-light":"#f8faf8","background-dark":"#0d1a0d" },
+      fontFamily:{ display:["Lexend","sans-serif"] }
+    }}
+  }
+</script>
+<style>
+  .sidebar-link-active { background:rgba(76,166,76,0.1); color:#4ca64c; border-right:4px solid #4ca64c; }
+  #toast { transition: opacity 0.4s, transform 0.4s; }
+  .tab-btn.active { border-bottom: 2px solid #4ca64c; color: #4ca64c; }
+  
+  /* Sidebar mobile animations */
+  aside { transition: transform 0.3s ease, opacity 0.3s ease; }
+  [data-sidebar-overlay] { transition: opacity 0.3s ease; }
+  
+  @media (max-width: 1024px) {
+    aside {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 224px !important;
+      max-width: 100%;
+      z-index: 40;
+      transform: translateX(-100%);
+      box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+    }
+    aside.sidebar-open {
+      transform: translateX(0);
+    }
+    [data-sidebar-overlay] {
+      display: none;
+    }
+    [data-sidebar-overlay].overlay-open {
+      display: block;
+    }
+    main { overflow-x: hidden; }
+    main .max-w-4xl { max-width: 100%; padding-left: 1rem; padding-right: 1rem; }
+    main h1 { font-size: 1.5rem !important; }
+    main h2 { font-size: 1.25rem !important; }
+    .bg-gradient-to-r { padding: 1.5rem !important; }
+  }
+  
+  @media (max-width: 640px) {
+    main .p-8 { padding: 1rem !important; }
+    .mb-6 { flex-direction: column !important; align-items: flex-start !important; }
+    .flex.items-center.justify-between { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; }
+    main h1 { font-size: 1.375rem !important; }
+    main h2 { font-size: 1.125rem !important; }
+    .px-6 { padding-left: 1rem !important; padding-right: 1rem !important; }
+    .rounded-2xl { border-radius: 0.75rem !important; }
+    button { padding: 0.625rem 1rem !important; font-size: 0.875rem !important; }
+  }
+</style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-6 right-6 z-[100] bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 opacity-0 translate-y-4 pointer-events-none">
+  <span class="material-symbols-outlined text-primary text-lg" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- Overlay para móvel -->
+<div data-sidebar-overlay class="fixed inset-0 bg-black/50 lg:hidden z-30" onclick="toggleSidebar()"></div>
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ── SIDEBAR ───────────────────────────────────────────── -->
+  <aside class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0">
+    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+      <div class="bg-primary text-white p-1.5 rounded-lg">
+        <span class="material-symbols-outlined text-2xl">school</span>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 dark:text-white">D - <span class="text-primary">ESMC</span></h2>
+    </div>
+
+    <nav class="flex-1 py-6 overflow-y-auto">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 px-8 mb-2">Menu Principal</p>
+      <a href="index.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">dashboard</span><span class="text-sm font-medium">Dashboard</span>
+      </a>
+      <a href="info.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">calendar_month</span><span class="text-sm font-medium">Horários & Ementa</span>
+      </a>
+      <a href="feed.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">forum</span><span class="text-sm font-medium">Fórum Escolar</span>
+      </a>
+      <a href="profile.html" class="flex items-center gap-3 px-8 py-3 sidebar-link-active">
+        <span class="material-symbols-outlined">person</span><span class="text-sm font-medium">Perfil</span>
+      </a>
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+      <button onclick="logout()"
+        class="flex w-full items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+        <span class="material-symbols-outlined">logout</span>
+        <span class="text-sm font-bold">Sair da Conta</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ──────────────────────────────────────────────── -->
+  <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-background-dark flex flex-col">
+    <!-- Topbar mobile -->
+    <div class="lg:hidden h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center px-4 gap-3 shrink-0">
+      <button id="sidebar-toggle" onclick="toggleSidebar()" class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">menu</span>
+      </button>
+      <h1 class="text-sm font-bold text-slate-900 dark:text-white">O Meu Perfil</h1>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto p-8">
+    <div class="max-w-4xl mx-auto">
+
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-black text-slate-900 dark:text-white">O Meu Perfil</h1>
+          <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Gere as tuas informações pessoais.</p>
+        </div>
+        <!-- Dark mode toggle -->
+        <button id="dark-toggle" class="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary transition-colors text-sm">
+          <span class="material-symbols-outlined text-lg" id="dark-icon">dark_mode</span>
+          <span id="dark-label">Modo Escuro</span>
+        </button>
+      </div>
+
+      <!-- Card principal -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+
+        <!-- Banner + Avatar -->
+        <div class="bg-gradient-to-r from-primary/20 to-primary/5 p-8 flex flex-col sm:flex-row items-center gap-6 border-b border-slate-200 dark:border-slate-800">
+          <div class="relative group">
+            <div class="w-28 h-28 rounded-full border-4 border-white dark:border-slate-800 overflow-hidden shadow-lg bg-slate-200">
+              <img id="avatar-img" alt="Foto de perfil"
+                   src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvw9D2HAJoPbv3B2WIx6XFpSJP1719NpK61e6LaeGmaf-S_sWzXnWALBh4mD0c2ow5_oQeMyzJir7r1awv-pa8Pe1S0M2LQoPn_JjpieKnJwItp2QPCcF9o3djyzv6b0pvV4qzJCYud5vXiREwonm0HxK6oIsHlndbUOLfJOlsXTH14Ycs-b0YkVwl6S3d5Cmi9IlOZrHRSDGXxMdl8HUAAHH029PHlHlIQrHAUEIWCHSrthc_LzBokmVHrIw-8IVv3GtFsr-MP18"
+                   class="w-full h-full object-cover"/>
+            </div>
+            <!-- Upload foto -->
+            <label class="absolute bottom-0 right-0 bg-primary text-white p-1.5 rounded-full shadow-lg border-2 border-white dark:border-slate-800 hover:scale-110 transition-transform cursor-pointer"
+                   title="Alterar foto">
+              <span class="material-symbols-outlined text-sm">photo_camera</span>
+              <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="previewAvatar(event)"/>
+            </label>
+          </div>
+          <div class="text-center sm:text-left">
+            <h2 class="text-2xl font-bold text-slate-900 dark:text-white" id="profile-name">A carregar...</h2>
+            <div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider" id="profile-role-badge">
+              <span class="material-symbols-outlined text-sm">badge</span>
+              <span id="profile-role-text">—</span>
+            </div>
+            <p class="mt-2 text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center sm:justify-start gap-1">
+              <span class="material-symbols-outlined text-xs">location_on</span>
+              Escola Secundária Marques de Castilho
+            </p>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="flex border-b border-slate-200 dark:border-slate-800 px-6">
+          <button onclick="switchTab('dados')" data-tab="dados"
+                  class="tab-btn active py-4 px-4 text-sm font-semibold text-slate-500 mr-2 transition-colors">
+            Dados Pessoais
+          </button>
+          <button onclick="switchTab('seguranca')" data-tab="seguranca"
+                  class="tab-btn py-4 px-4 text-sm font-semibold text-slate-500 mr-2 transition-colors">
+            Segurança
+          </button>
+          <button onclick="switchTab('notificacoes')" data-tab="notificacoes"
+                  class="tab-btn py-4 px-4 text-sm font-semibold text-slate-500 transition-colors">
+            Notificações
+          </button>
+        </div>
+
+        <!-- ── TAB: Dados Pessoais ── -->
+        <div id="tab-dados" class="p-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Nome Completo</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                <input id="f-name" type="text"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 text-sm outline-none cursor-not-allowed" readonly/>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Email</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">mail</span>
+                <input id="f-email" type="email"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 text-sm outline-none cursor-not-allowed" readonly/>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Telefone</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                <input id="f-phone" type="tel"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 text-sm outline-none cursor-not-allowed" readonly/>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Número de Processo</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                <input id="f-process" type="text"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-100 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-500 text-sm outline-none cursor-not-allowed" readonly/>
+              </div>
+            </div>
+
+          </div>
+          <div class="mt-8 flex justify-end border-t border-slate-100 dark:border-slate-800 pt-6">
+            <button id="btn-realizar-alteracoes" onclick="abrirModalEdicao()"
+              class="w-full sm:w-auto px-8 py-2.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/25 hover:brightness-110 hover:-translate-y-0.5 transition text-sm flex items-center gap-2">
+              <span class="material-symbols-outlined text-lg">edit</span>
+              Realizar Alterações
+            </button>
+          </div>
+        </div>
+
+        <!-- ── TAB: Segurança ── -->
+        <div id="tab-seguranca" class="p-8 hidden">
+          <div class="max-w-md space-y-4">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Palavra-passe Actual</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock</span>
+                <input id="f-old-pass" type="password" placeholder="••••••••"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary transition text-sm outline-none"/>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Nova Palavra-passe</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock_reset</span>
+                <input id="f-new-pass" type="password" placeholder="Mínimo 6 caracteres"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary transition text-sm outline-none"/>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Confirmar Nova Palavra-passe</label>
+              <div class="relative">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">lock_reset</span>
+                <input id="f-confirm-pass" type="password" placeholder="Repita a nova palavra-passe"
+                  class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary transition text-sm outline-none"/>
+              </div>
+            </div>
+            <button onclick="alterarPassword()"
+              class="w-full sm:w-auto px-8 py-2.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/25 hover:brightness-110 transition text-sm">
+              Actualizar Palavra-passe
+            </button>
+          </div>
+        </div>
+
+        <!-- ── TAB: Notificações ── -->
+        <div id="tab-notificacoes" class="p-8 hidden">
+          <div class="space-y-4 max-w-lg">
+            <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Escolha que notificações pretende receber.</p>
+            <div id="notif-options" class="space-y-3"></div>
+            <button onclick="guardarNotificacoes()"
+              class="mt-4 px-8 py-2.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/25 hover:brightness-110 transition text-sm">
+              Guardar Preferências
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /card principal -->
+    </div><!-- /max-w -->
+
+    <footer class="mt-10 text-center text-slate-400 text-xs">
+      © 2026 D-ESMC — HunterDEV.
+    </footer>
+    </div>
+  </main>
+</div>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth,
+  reauthenticateWithCredential, EmailAuthProvider,
+  updatePassword, sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, updateDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const FB_CONFIG = {
+  apiKey:            "AIzaSyBvgOxRdAyknjVgsL1D3zACAVTbZXHD718",
+  authDomain:        "d-esmc.firebaseapp.com",
+  projectId:         "d-esmc",
+  storageBucket:     "d-esmc.firebasestorage.app",
+  messagingSenderId: "294329834193",
+  appId:             "1:294329834193:web:364a5e921261d4edf8c3f0"
+};
+
+const app  = getApps().length ? getApps()[0] : initializeApp(FB_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── AUTH GUARD ────────────────────────────────────────────────
+const rawUser = sessionStorage.getItem('castilho_user');
+if (!rawUser) { window.location.href = 'login.html'; }
+const currentUser = JSON.parse(rawUser || '{}');
+
+// ── PREENCHER CAMPOS ──────────────────────────────────────────
+const ROLE_LABELS = { student:'Aluno', teacher:'Professor', admin:'Administrador' };
+document.getElementById('profile-name').textContent       = currentUser.name  || 'Utilizador';
+document.getElementById('profile-role-text').textContent  = ROLE_LABELS[currentUser.role] || 'Aluno';
+document.getElementById('f-name').value                   = currentUser.name  || '';
+document.getElementById('f-email').value                  = currentUser.email || '';
+document.getElementById('f-process').value                = 'PROC-28451';
+
+// Carregar telefone da sessão
+const saved = JSON.parse(localStorage.getItem('castilho_profile_' + currentUser.uid) || '{}');
+document.getElementById('f-phone').value = currentUser.phone || '';
+if (saved.avatar) document.getElementById('avatar-img').src = saved.avatar;
+
+// Esconder Número de Processo para admin e professor
+if (currentUser.role !== 'student') {
+  const procRow = document.getElementById('f-process')?.closest('.flex.flex-col');
+  if (procRow) procRow.style.display = 'none';
+}
+
+// Botão "Realizar Alterações" — só visível para admin
+if (currentUser.role === 'student' || currentUser.role === 'teacher') {
+  document.getElementById('btn-realizar-alteracoes')?.classList.add('hidden');
+}
+
+// ── TOAST NOTIFICATIONS ───────────────────────────────────────
+window.showToast = function(msg, icon = 'check_circle') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent  = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.remove('opacity-0','translate-y-4','pointer-events-none');
+  t.classList.add('opacity-100','translate-y-0');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => {
+    t.classList.add('opacity-0','translate-y-4','pointer-events-none');
+    t.classList.remove('opacity-100','translate-y-0');
+  }, 3500);
+};
+
+// ── MODAL REALIZAR ALTERAÇÕES ─────────────────────────────────
+window.abrirModalEdicao = () => {
+  document.getElementById('m-name').value  = currentUser.name  || '';
+  document.getElementById('m-phone').value = currentUser.phone || '';
+  document.getElementById('m-process').value = document.getElementById('f-process').value || '';
+  document.getElementById('modal-error').classList.add('hidden');
+  document.getElementById('m-process-row').style.display = currentUser.role === 'student' ? '' : 'none';
+  document.getElementById('modal-edicao').classList.remove('hidden');
+  document.getElementById('m-name').focus();
+};
+
+window.fecharModalEdicao = () => {
+  document.getElementById('modal-edicao').classList.add('hidden');
+};
+
+window.guardarModalEdicao = async () => {
+  const name    = document.getElementById('m-name').value.trim();
+  const phone   = document.getElementById('m-phone').value.trim();
+  const process = document.getElementById('m-process').value.trim();
+
+  if (!name) {
+    document.getElementById('modal-error-msg').textContent = 'O nome não pode estar vazio.';
+    document.getElementById('modal-error').classList.remove('hidden');
+    return;
+  }
+  if (phone && !/^(\+351\s?)?(9[1236]\d{7}|2\d{8})$/.test(phone.replace(/\s/g,''))) {
+    document.getElementById('modal-error-msg').textContent = 'Número de telefone inválido.';
+    document.getElementById('modal-error').classList.remove('hidden');
+    return;
+  }
+  if (currentUser.role === 'student' && process && !/^\d{1,5}$/.test(process)) {
+    document.getElementById('modal-error-msg').textContent = 'Número de processo inválido (máx. 5 dígitos).';
+    document.getElementById('modal-error').classList.remove('hidden');
+    return;
+  }
+
+  const icon = document.getElementById('modal-save-icon');
+  const txt  = document.getElementById('modal-save-txt');
+  icon.textContent = 'refresh';
+  icon.classList.add('animate-spin');
+  txt.textContent  = 'A guardar...';
+
+  try {
+    const updates = { name, phone };
+    if (currentUser.role === 'student') updates.cardNum = process;
+    await updateDoc(doc(db, 'users', currentUser.uid), updates);
+  } catch (e) {
+    console.log('Firebase não disponível:', e.message);
+  }
+
+  currentUser.name  = name;
+  currentUser.phone = phone;
+  sessionStorage.setItem('castilho_user', JSON.stringify(currentUser));
+  document.getElementById('f-name').value  = name;
+  document.getElementById('f-phone').value = phone;
+  if (currentUser.role === 'student') {
+    document.getElementById('f-process').value = process;
+  }
+  document.getElementById('profile-name').textContent = name;
+
+  icon.classList.remove('animate-spin');
+  icon.textContent = 'save';
+  txt.textContent = 'Guardar';
+  fecharModalEdicao();
+  showToast('Perfil actualizado com sucesso!', 'check_circle');
+};
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') fecharModalEdicao();
+});
+
+document.getElementById('m-process').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g,'').substring(0,5);
+});
+
+// ── LEGACY FUNCTIONS ──────────────────────────────────────────
+window.guardarAlteracoes   = () => {};
+window.descartarAlteracoes = () => {};
+
+// ── PREVIEW FOTO ──────────────────────────────────────────────
+window.previewAvatar = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { 
+    showToast('Imagem demasiado grande (máx. 2MB).', 'error'); 
+    return; 
+  }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    document.getElementById('avatar-img').src = ev.target.result;
+    const profileData = JSON.parse(localStorage.getItem('castilho_profile_' + currentUser.uid) || '{}');
+    profileData.avatar = ev.target.result;
+    localStorage.setItem('castilho_profile_' + currentUser.uid, JSON.stringify(profileData));
+    showToast('Foto actualizada!', 'photo_camera');
+  };
+  reader.readAsDataURL(file);
+};
+
+// ── ALTERAR PASSWORD ──────────────────────────────────────────
+window.alterarPassword = async () => {
+  const oldP  = document.getElementById('f-old-pass').value;
+  const newP  = document.getElementById('f-new-pass').value;
+  const confP = document.getElementById('f-confirm-pass').value;
+  
+  if (!oldP || !newP || !confP) { 
+    showToast('Preencha todos os campos.', 'error'); 
+    return; 
+  }
+  if (newP.length < 6) { 
+    showToast('A nova palavra-passe é demasiado curta (mínimo 6 caracteres).', 'error'); 
+    return; 
+  }
+  if (newP !== confP) { 
+    showToast('As palavras-passe não coincidem.', 'error'); 
+    return; 
+  }
+  
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      showToast('Utilizador não autenticado.', 'error');
+      return;
+    }
+
+    const btn = document.querySelector('button[onclick="alterarPassword()"]');
+    const originalText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'A actualizar...';
+
+    const credential = EmailAuthProvider.credential(user.email, oldP);
+    await reauthenticateWithCredential(user, credential);
+    await updatePassword(user, newP);
+
+    document.getElementById('f-old-pass').value = '';
+    document.getElementById('f-new-pass').value = '';
+    document.getElementById('f-confirm-pass').value = '';
+    
+    showToast('✓ Palavra-passe actualizada com sucesso!', 'check_circle');
+    
+    btn.disabled = false;
+    btn.textContent = originalText;
+
+  } catch (err) {
+    console.log('Erro ao alterar palavra-passe:', err.message);
+    showToast('Erro ao alterar palavra-passe. Configure Firebase.', 'error');
+  }
+};
+
+// ── NOTIFICAÇÕES ──────────────────────────────────────────────
+const NOTIF_OPTIONS = [
+  { id:'n-eventos',    label:'Novos eventos escolares',   icon:'event' },
+  { id:'n-horario',    label:'Alterações ao horário',     icon:'schedule' },
+  { id:'n-ementa',     label:'Actualização da ementa',    icon:'restaurant' },
+  { id:'n-forum',      label:'Respostas no fórum',        icon:'forum' },
+];
+const savedNotif = JSON.parse(localStorage.getItem('castilho_notif_' + currentUser.uid) || '{}');
+document.getElementById('notif-options').innerHTML = NOTIF_OPTIONS.map(o => `
+  <div class="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-800 rounded-xl">
+    <div class="flex items-center gap-3">
+      <span class="material-symbols-outlined text-primary">${o.icon}</span>
+      <span class="text-sm font-medium text-slate-700 dark:text-slate-300">${o.label}</span>
+    </div>
+    <label class="relative inline-flex items-center cursor-pointer">
+      <input type="checkbox" id="${o.id}" ${savedNotif[o.id] !== false ? 'checked' : ''} class="sr-only peer"/>
+      <div class="w-11 h-6 bg-slate-200 peer-focus:ring-2 peer-focus:ring-primary/30 rounded-full peer peer-checked:bg-primary transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+    </label>
+  </div>`).join('');
+
+window.guardarNotificacoes = () => {
+  const prefs = {};
+  NOTIF_OPTIONS.forEach(o => { prefs[o.id] = document.getElementById(o.id).checked; });
+  localStorage.setItem('castilho_notif_' + currentUser.uid, JSON.stringify(prefs));
+  showToast('Preferências guardadas!', 'notifications');
+};
+
+// ── TABS ─────────────────────────────────────────────────────
+window.switchTab = (tab) => {
+  ['dados','seguranca','notificacoes'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+};
+
+// ── DARK MODE ────────────────────────────────────────────────
+const root = document.documentElement;
+const darkIcon  = document.getElementById('dark-icon');
+const darkLabel = document.getElementById('dark-label');
+const _darkKey  = 'dark_' + (currentUser.uid || 'guest');
+
+function applyDark(on) {
+  root.classList.toggle('dark', on);
+  if (darkIcon)  darkIcon.textContent  = on ? 'light_mode' : 'dark_mode';
+  if (darkLabel) darkLabel.textContent = on ? 'Modo Claro'  : 'Modo Escuro';
+}
+applyDark(localStorage.getItem(_darkKey) === '1');
+document.getElementById('dark-toggle').addEventListener('click', () => {
+  const on = !root.classList.contains('dark');
+  applyDark(on);
+  localStorage.setItem(_darkKey, on ? '1' : '0');
+});
+
+// ── LOGOUT ────────────────────────────────────────────────────
+window.logout = () => {
+  sessionStorage.clear();
+  localStorage.removeItem('auth_token');
+  history.replaceState({ isAuthenticated: false }, '', 'login.html');
+  window.location.href = 'login.html';
+};
+
+// ── POPSTATE GUARD ────────────────────────────────────────────
+window.addEventListener('popstate', (e) => {
+  const isAuthenticated = sessionStorage.getItem('castilho_user');
+  if (!isAuthenticated && !window.location.href.includes('login.html') && !window.location.href.includes('register.html')) {
+    window.location.href = 'login.html';
+  }
+});
+
+// ── SIDEBAR MOBILE ────────────────────────────────────────────
+window.toggleSidebar = function() {
+  const sidebar = document.querySelector('aside');
+  const overlay = document.querySelector('[data-sidebar-overlay]');
+  sidebar.classList.toggle('sidebar-open');
+  overlay.classList.toggle('overlay-open');
+};
+
+document.querySelectorAll('aside a').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth < 1024) {
+      document.querySelector('aside').classList.remove('sidebar-open');
+      document.querySelector('[data-sidebar-overlay]').classList.remove('overlay-open');
+    }
+  });
+});
+
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1024) {
+    const sidebar = document.querySelector('aside');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar) sidebar.classList.remove('sidebar-open');
+    if (overlay) overlay.classList.remove('overlay-open');
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && window.innerWidth < 1024) {
+    const sidebar = document.querySelector('aside');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar && sidebar.classList.contains('sidebar-open')) {
+      sidebar.classList.remove('sidebar-open');
+      overlay.classList.remove('overlay-open');
+    }
+  }
+});
+
+</script>
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL — Realizar Alterações
+════════════════════════════════════════════════════════════ -->
+<div id="modal-edicao" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+  <!-- Backdrop -->
+  <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="fecharModalEdicao()"></div>
+
+  <!-- Caixa do modal -->
+  <div class="relative bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg p-8 z-10">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h3 class="text-xl font-black text-slate-900 dark:text-white">Realizar Alterações</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Edite as suas informações pessoais</p>
+      </div>
+      <button onclick="fecharModalEdicao()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+        <span class="material-symbols-outlined text-2xl">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+
+      <!-- Nome -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Nome Completo</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">person</span>
+          <input id="m-name" type="text" placeholder="Nome completo"
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition text-sm outline-none text-slate-900 dark:text-white"/>
+        </div>
+      </div>
+
+      <!-- Telefone -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Telefone</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">call</span>
+          <input id="m-phone" type="tel" placeholder="+351 9XX XXX XXX"
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition text-sm outline-none text-slate-900 dark:text-white"/>
+        </div>
+      </div>
+
+      <!-- Número de processo (só alunos) -->
+      <div id="m-process-row" class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">Número de Processo</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">badge</span>
+          <input id="m-process" type="text" placeholder="Ex: 12345" maxlength="5" inputmode="numeric"
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition text-sm outline-none text-slate-900 dark:text-white"/>
+        </div>
+      </div>
+
+      <!-- Alerta de erro -->
+      <div id="modal-error" class="hidden bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+        <span class="material-symbols-outlined text-lg shrink-0">error</span>
+        <span id="modal-error-msg"></span>
+      </div>
+    </div>
+
+    <!-- Botões -->
+    <div class="flex gap-3 mt-6 pt-6 border-t border-slate-100 dark:border-slate-800">
+      <button onclick="fecharModalEdicao()"
+        class="flex-1 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition text-sm">
+        Cancelar
+      </button>
+      <button onclick="guardarModalEdicao()"
+        class="flex-1 py-2.5 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/25 hover:brightness-110 transition text-sm flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-lg" id="modal-save-icon">save</span>
+        <span id="modal-save-txt">Guardar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

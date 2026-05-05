@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Criar Conta | D-ESMC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode: "class",
+    theme: { extend: {
+      colors: { primary: "#4ca64c", "background-light": "#f8faf8", "background-dark": "#0d1a0d" },
+      fontFamily: { display: ["Lexend","sans-serif"] }
+    }}
+  }
+</script>
+<style>
+  .login-bg-image {
+    background-image: url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1200');
+    background-size: cover;
+    background-position: center;
+  }
+  .strength-bar { transition: width 0.3s, background-color 0.3s; }
+</style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased min-h-screen flex">
+
+<!-- Painel esquerdo -->
+<div class="hidden lg:block lg:w-1/2 relative overflow-hidden">
+  <div class="absolute inset-0 login-bg-image"></div>
+  <div class="absolute inset-0 bg-[#4ca64c]/60"></div>
+  <div class="absolute bottom-12 left-12 right-12 text-white z-10">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="bg-white text-[#4ca64c] p-2 rounded-xl shadow-lg">
+        <span class="material-symbols-outlined text-3xl">school</span>
+      </div>
+      <h2 class="text-3xl font-black">D-ESMC</h2>
+    </div>
+    <h1 class="text-5xl font-black leading-tight mb-4">Junte-se à<br/>nossa comunidade.</h1>
+    <p class="text-xl text-white/90 font-medium max-w-lg">Crie a sua conta e aceda a horários, ementa, fórum escolar e muito mais.</p>
+    <div class="mt-10 flex gap-8">
+      <div class="flex flex-col"><span class="text-3xl font-bold">2.5k+</span><span class="text-sm opacity-80 uppercase tracking-widest font-medium">Alunos</span></div>
+      <div class="flex flex-col"><span class="text-3xl font-bold">150+</span><span class="text-sm opacity-80 uppercase tracking-widest font-medium">Professores</span></div>
+      <div class="flex flex-col"><span class="text-3xl font-bold">10+</span><span class="text-sm opacity-80 uppercase tracking-widest font-medium">Turmas</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Painel direito -->
+<div class="w-full lg:w-1/2 flex items-center justify-center p-8 bg-white dark:bg-slate-900 overflow-y-auto">
+  <div class="w-full max-w-md py-8">
+
+    <div class="mb-8 lg:hidden flex flex-col items-center">
+      <div class="bg-[#4ca64c] text-white p-2 rounded-xl mb-3"><span class="material-symbols-outlined text-3xl">school</span></div>
+      <h2 class="text-2xl font-bold">D-ESMC</h2>
+    </div>
+
+    <div class="mb-8">
+      <h2 class="text-3xl font-black text-slate-900 dark:text-white mb-1">Criar conta</h2>
+      <p class="text-slate-500 dark:text-slate-400 font-medium text-sm">Preencha os dados abaixo para se registar.</p>
+    </div>
+
+    <!-- Alertas -->
+    <div id="error-box" class="hidden mb-4 bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+      <span class="material-symbols-outlined text-lg shrink-0">error</span><span id="error-msg"></span>
+    </div>
+    <div id="success-box" class="hidden mb-4 bg-green-50 border border-green-200 text-green-700 text-sm px-4 py-3 rounded-xl flex items-center gap-2">
+      <span class="material-symbols-outlined text-lg shrink-0">check_circle</span><span id="success-msg"></span>
+    </div>
+
+    <div class="space-y-4">
+
+      <!-- Tipo -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Tipo de Utilizador</label>
+        <div class="relative">
+          <select id="role" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition appearance-none text-sm">
+            <option value="student">Aluno</option>
+            <option value="teacher">Professor</option>
+            <option value="admin">Administrador</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400"><span class="material-symbols-outlined">expand_more</span></div>
+        </div>
+      </div>
+
+      <!-- Nome -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Nome Completo</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">person</span>
+          <input id="fullname" type="text" placeholder="Ex: Ricardo Alexandre Castilho"
+            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+        </div>
+      </div>
+
+      <!-- Telefone -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Telefone</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">call</span>
+          <input id="phone" type="tel" placeholder="+351 9XX XXX XXX" value="+351 "
+            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+        </div>
+      </div>
+
+      <!-- Nº Aluno (só alunos) -->
+      <div id="num-aluno-row">
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Número de Aluno</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">badge</span>
+          <input id="num-aluno" type="text" placeholder="Ex: 12345" maxlength="5" inputmode="numeric" pattern="[0-9]{5}"
+            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+        </div>
+      </div>
+
+      <!-- Turma - Ano (só alunos) -->
+      <div id="turma-row">
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Ano Letivo</label>
+        <div class="relative">
+          <select id="turma-grade" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition appearance-none text-sm">
+            <option value="">Seleccione o ano</option>
+            <option value="10">10º Ano</option>
+            <option value="11">11º Ano</option>
+            <option value="12">12º Ano</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400"><span class="material-symbols-outlined">expand_more</span></div>
+        </div>
+      </div>
+
+      <!-- Turma - Classe (só alunos) -->
+      <div id="turma-class-row" style="display: none;">
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Classe</label>
+        <div class="relative">
+          <select id="turma-class" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition appearance-none text-sm" disabled>
+            <option value="">Seleccione a classe</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="B">B</option>
+            <option value="C1">C1</option>
+            <option value="C2">C2</option>
+            <option value="E">E</option>
+            <option value="G">G</option>
+            <option value="H">H</option>
+            <option value="I">I</option>
+            <option value="P">P</option>
+            <option value="Q">Q</option>
+            <option value="Y">Y</option>
+            <option value="Z">Z</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400"><span class="material-symbols-outlined">expand_more</span></div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Correio Eletrónico</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">mail</span>
+          <input id="email" type="email" placeholder="exemplo@esmc.pt"
+            class="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+        </div>
+      </div>
+
+      <!-- Palavra-passe -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Palavra-passe</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
+          <input id="password" type="password" placeholder="Mínimo 6 caracteres"
+            class="w-full pl-12 pr-12 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+          <button type="button" id="eye1-btn" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <span class="material-symbols-outlined" id="eye1">visibility</span>
+          </button>
+        </div>
+        <div class="mt-1.5 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="strength-bar" class="strength-bar h-full w-0 rounded-full bg-red-500"></div>
+        </div>
+        <p id="strength-label" class="text-xs text-slate-400 mt-0.5"></p>
+      </div>
+
+      <!-- Confirmar -->
+      <div>
+        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-1.5">Confirmar Palavra-passe</label>
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock_reset</span>
+          <input id="confirm" type="password" placeholder="Repita a palavra-passe"
+            class="w-full pl-12 pr-12 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-[#4ca64c] outline-none transition text-sm"/>
+          <button type="button" id="eye2-btn" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+            <span class="material-symbols-outlined" id="eye2">visibility</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Termos -->
+      <div class="flex items-start gap-2 pt-1">
+        <input id="terms" type="checkbox" class="w-4 h-4 mt-0.5 accent-green-500"/>
+        <label for="terms" class="text-sm text-slate-500 dark:text-slate-400 leading-snug">
+          Aceito os <a href="#" class="text-[#4ca64c] font-bold hover:underline">Termos de Serviço</a>
+          e a <a href="#" class="text-[#4ca64c] font-bold hover:underline">Política de Privacidade</a>
+        </label>
+      </div>
+
+      <!-- Botão -->
+      <button id="register-btn"
+        class="w-full h-14 bg-[#4ca64c] text-white rounded-xl font-black text-lg shadow-xl shadow-green-500/25 hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+        <span id="btn-text">Criar Conta</span>
+        <span class="material-symbols-outlined" id="btn-icon">person_add</span>
+        <svg id="spinner" class="hidden animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800 text-center">
+      <p class="text-slate-500 dark:text-slate-400 text-sm">
+        Já tem conta? <a href="login.html" class="text-[#4ca64c] font-bold hover:underline">Entrar</a>
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPT type="module" — OBRIGATÓRIO para os imports Firebase
+════════════════════════════════════════════════════════════ -->
+<script type="module">
+
+// ── IMPORTAÇÕES ───────────────────────────────────────────────
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, updateProfile }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ── CREDENCIAIS ───────────────────────────────────────────────
+// Preencha todos os campos com os valores do Firebase Console
+// ⚙️ → Definições do projecto → Your apps → SDK setup & configuration
+const firebaseConfig = {
+  apiKey:            "AIzaSyBvgOxRdAyknjVgsL1D3zACAVTbZXHD718",
+  authDomain:        "d-esmc.firebaseapp.com",
+  projectId:         "d-esmc",
+  storageBucket:     "d-esmc.appspot.com",
+  messagingSenderId: "COLE_AQUI",   // ← copie do Firebase Console
+  appId:             "COLE_AQUI",   // ← copie do Firebase Console
+};
+
+// ── INICIALIZAR ───────────────────────────────────────────────
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── MOSTRAR/OCULTAR CAMPOS DE ALUNO ──────────────────────────
+document.getElementById('role').addEventListener('change', function() {
+  const isStudent = this.value === 'student';
+  document.getElementById('num-aluno-row').style.display = isStudent ? '' : 'none';
+  document.getElementById('turma-row').style.display     = isStudent ? '' : 'none';  
+  // Reset turma dropdowns when switching roles
+  if (!isStudent) {
+    document.getElementById('turma-grade').value = '';
+    document.getElementById('turma-class').value = '';
+    document.getElementById('turma-class-row').style.display = 'none';
+    document.getElementById('turma-class').disabled = true;
+  }
+});
+
+// ── CASCATA TURMA: Grade selecciona, Class aparece ──────────────────
+document.getElementById('turma-grade').addEventListener('change', function() {
+  const classSelect = document.getElementById('turma-class');
+  const classRow = document.getElementById('turma-class-row');
+  
+  if (this.value !== '') {
+    classRow.style.display = '';
+    classSelect.disabled = false;
+    classSelect.value = '';
+  } else {
+    classRow.style.display = 'none';
+    classSelect.disabled = true;
+    classSelect.value = '';
+  }});
+
+// ── TOGGLE SENHA ──────────────────────────────────────────────
+function togglePwd(inputId, iconId) {
+  const inp = document.getElementById(inputId);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  document.getElementById(iconId).textContent = show ? 'visibility_off' : 'visibility';
+}
+document.getElementById('eye1-btn').addEventListener('click', () => togglePwd('password','eye1'));
+document.getElementById('eye2-btn').addEventListener('click', () => togglePwd('confirm','eye2'));
+
+// ── FORÇA DA PALAVRA-PASSE ────────────────────────────────────
+document.getElementById('password').addEventListener('input', function() {
+  const val = this.value;
+  let score = 0;
+  if (val.length >= 6)           score++;
+  if (val.length >= 10)          score++;
+  if (/[A-Z]/.test(val))        score++;
+  if (/[0-9]/.test(val))        score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const levels = [
+    {w:'0%',c:'bg-slate-200',t:''},
+    {w:'20%',c:'bg-red-500',t:'Muito fraca'},
+    {w:'40%',c:'bg-orange-500',t:'Fraca'},
+    {w:'60%',c:'bg-yellow-500',t:'Média'},
+    {w:'80%',c:'bg-blue-500',t:'Boa'},
+    {w:'100%',c:'bg-green-500',t:'Excelente'},
+  ];
+  const l = levels[score] || levels[0];
+  const bar = document.getElementById('strength-bar');
+  bar.style.width = l.w;
+  bar.className = `strength-bar h-full rounded-full ${l.c}`;
+  document.getElementById('strength-label').textContent = l.t;
+});
+
+// ── NÚMERO DE ALUNO — só dígitos, máx 5 ──────────────────────
+document.getElementById('num-aluno').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '').substring(0, 5);
+});
+document.getElementById('num-aluno').addEventListener('keydown', function(e) {
+  const permitidas = ['Backspace','Delete','ArrowLeft','ArrowRight','Tab'];
+  if (!permitidas.includes(e.key) && !/^[0-9]$/.test(e.key)) {
+    e.preventDefault();
+  }
+});
+
+// ── FORMATAÇÃO TELEFONE ───────────────────────────────────────
+document.getElementById('phone').addEventListener('input', function() {
+  let d = this.value.replace(/\D/g,'').substring(3).substring(0,9);
+  let f = '+351';
+  if (d.length > 0) f += ' ' + d.substring(0,3);
+  if (d.length > 3) f += ' ' + d.substring(3,6);
+  if (d.length > 6) f += ' ' + d.substring(6,9);
+  this.value = f;
+});
+document.getElementById('phone').addEventListener('keydown', function(e) {
+  if ((e.key==='Backspace'||e.key==='Delete') && this.selectionStart <= 5) {
+    e.preventDefault();
+    this.selectionStart = this.selectionEnd = 5;
+  }
+});
+
+// ── IMPEDIR ESPAÇO NO EMAIL ───────────────────────────────────
+document.getElementById('email').addEventListener('keydown', function(e) {
+  if (e.key === ' ') {
+    e.preventDefault();
+  }
+});
+
+// ── UTILITÁRIOS UI ────────────────────────────────────────────
+function showError(msg) {
+  const box = document.getElementById('error-box');
+  document.getElementById('error-msg').textContent = msg;
+  box.classList.remove('hidden');
+  document.getElementById('success-box').classList.add('hidden');
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function showSuccess(msg) {
+  document.getElementById('success-msg').textContent = msg;
+  document.getElementById('success-box').classList.remove('hidden');
+  document.getElementById('error-box').classList.add('hidden');
+}
+function setLoading(on) {
+  document.getElementById('btn-text').textContent = on ? 'A criar conta...' : 'Criar Conta';
+  document.getElementById('btn-icon').classList.toggle('hidden', on);
+  document.getElementById('spinner').classList.toggle('hidden', !on);
+  document.getElementById('register-btn').disabled = on;
+}
+
+// ── CRIAR CONTA ───────────────────────────────────────────────
+document.getElementById('register-btn').addEventListener('click', async () => {
+  document.getElementById('error-box').classList.add('hidden');
+
+  const name       = document.getElementById('fullname').value.trim();
+  const phone      = document.getElementById('phone').value.trim();
+  const email      = document.getElementById('email').value.trim().toLowerCase();
+  const pass       = document.getElementById('password').value;
+  const confirm    = document.getElementById('confirm').value;
+  const role       = document.getElementById('role').value;
+  const turmaGrade = document.getElementById('turma-grade').value || '';
+  const turmaClass = document.getElementById('turma-class').value || '';
+  const cardNum    = document.getElementById('num-aluno').value.trim() || '';
+  
+  // Combina grade e class em formato único (ex: "10A1")
+  const turma = turmaGrade && turmaClass ? turmaGrade + turmaClass : '';
+
+  // Validações
+  if (!name)                    return showError('Introduza o seu nome completo.');
+  if (!phone || phone===''+351) return showError('Introduza o seu número de telefone.');
+  if (!email)                   return showError('Introduza um email válido.');
+  if (pass.length < 6)          return showError('A palavra-passe deve ter pelo menos 6 caracteres.');
+  if (pass !== confirm)         return showError('As palavras-passe não coincidem.');
+  if (!document.getElementById('terms').checked)
+                                return showError('Aceite os termos para continuar.');
+  if (role === 'student' && !turma)
+                                return showError('Alunos devem seleccionar o ano e a classe.');
+
+  setLoading(true);
+
+  try {
+    // 1 — Cria utilizador no Firebase Authentication
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const user  = cred.user;
+
+    // 2 — Actualiza nome no perfil de autenticação
+    await updateProfile(user, { displayName: name });
+
+    // 3 — Guarda dados completos no Firestore → colecção "users"
+    await setDoc(doc(db, 'users', user.uid), {
+      uid:       user.uid,
+      name:      name,
+      email:     email,
+      phone:     phone,
+      role:      role,
+      turma:     turma,
+      cardNum:   cardNum,
+      avatar:    '',
+      address:   '',
+      createdAt: serverTimestamp(),
+    });
+
+    // 4 — Guarda sessão no browser
+    sessionStorage.setItem('castilho_user', JSON.stringify({
+      uid: user.uid, name, email, phone, role, turma,
+    }));
+
+    showSuccess('Conta criada com sucesso! A redirecionar...');
+    setTimeout(() => {
+      // Substituir histórico para impedir voltar atrás sem autenticação
+      history.replaceState({ isAuthenticated: true }, '', 'index.html');
+      window.location.href = 'index.html';
+    }, 1200);
+
+  } catch (err) {
+    console.error('Firebase error:', err.code, err.message);
+    const msgs = {
+      'auth/email-already-in-use':   'Este email já está registado. Tente fazer login.',
+      'auth/invalid-email':          'O formato do email não é válido.',
+      'auth/weak-password':          'Palavra-passe demasiado fraca (mínimo 6 caracteres).',
+      'auth/network-request-failed': 'Sem ligação à internet.',
+      'auth/too-many-requests':      'Demasiadas tentativas. Aguarde e tente novamente.',
+      'auth/configuration-not-found':'Configuração Firebase inválida. Verifique as credenciais no código.',
+    };
+    showError(msgs[err.code] || `Erro (${err.code}): ${err.message}`);
+    setLoading(false);
+  }
+});
+
+</script>
+</body>
+</html>

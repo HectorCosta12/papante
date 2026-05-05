@@ -1,0 +1,3756 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#4ca64c",
+          "background-light": "#f8faf8",
+          "background-dark": "#0d1a0d",
+        },
+        fontFamily: { "display": ["Lexend", "sans-serif"] },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+      },
+    },
+  }
+</script>
+<style>
+  html { scroll-behavior: smooth; }
+  .sidebar-link-active {
+    background: rgba(76,166,76,0.10);
+    color: #4ca64c;
+    border-right: 4px solid #4ca64c;
+  }
+  #toast            { transition: opacity 0.4s, transform 0.4s; }
+  #modal-overlay    { transition: opacity 0.25s; }
+  #modal-box        { transition: opacity 0.25s, transform 0.25s; }
+  
+  /* Animações para placeholder de categoria */
+  @keyframes bounce-gentle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulse-glow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+  @keyframes rotate-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spin-fast { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes float-up { 0% { transform: translateY(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+  
+  .evento-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .placeholder-academico {
+    background: linear-gradient(135deg, rgba(76,166,76,0.1) 0%, rgba(76,166,76,0.05) 100%);
+  }
+  .placeholder-academico .icon { 
+    color: #4ca64c;
+    animation: bounce-gentle 2s infinite;
+  }
+  
+  .placeholder-desporto {
+    background: linear-gradient(135deg, rgba(249,115,22,0.1) 0%, rgba(249,115,22,0.05) 100%);
+  }
+  .placeholder-desporto .icon { 
+    color: #f97316;
+    animation: rotate-slow 3s linear infinite;
+  }
+  
+  .placeholder-cultura {
+    background: linear-gradient(135deg, rgba(59,130,246,0.1) 0%, rgba(59,130,246,0.05) 100%);
+  }
+  .placeholder-cultura .icon { 
+    color: #3b82f6;
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  
+  .placeholder-outro {
+    background: linear-gradient(135deg, rgba(100,116,139,0.1) 0%, rgba(100,116,139,0.05) 100%);
+  }
+  .placeholder-outro .icon { 
+    color: #64748b;
+    animation: spin-fast 4s linear infinite;
+  }
+  
+  /* Sidebar mobile animations */
+  aside { transition: transform 0.3s ease, opacity 0.3s ease; }
+  [data-sidebar-overlay] { transition: opacity 0.3s ease; }
+  
+  @media (max-width: 1024px) {
+    aside {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 224px !important;
+      max-width: 100%;
+      z-index: 40;
+      transform: translateX(-100%);
+      box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+    }
+    aside.sidebar-open {
+      transform: translateX(0);
+    }
+    [data-sidebar-overlay] {
+      display: none;
+    }
+    [data-sidebar-overlay].overlay-open {
+      display: block;
+    }
+    main { overflow-x: hidden; }
+    main .max-w-5xl { max-width: 100%; padding-left: 1rem; padding-right: 1rem; }
+    main h1 { font-size: 1.5rem !important; }
+    main h2 { font-size: 1.25rem !important; }
+  }
+  
+  @media (max-width: 640px) {
+    main .px-6 { padding-left: 1rem !important; padding-right: 1rem !important; }
+    main .py-10 { padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+    main .gap-16 { gap: 2rem !important; }
+    .grid.md\\:grid-cols-3 { grid-template-columns: 1fr !important; }
+    main h1 { font-size: 1.25rem !important; }
+    main h2 { font-size: 1.125rem !important; }
+    main .text-sm { font-size: 0.8125rem !important; }
+    .rounded-2xl { border-radius: 0.75rem !important; }
+    button { padding: 0.625rem 1rem !important; font-size: 0.875rem !important; }
+  }
+</style>
+<title>Informações e Horários | Castilho Plus</title>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+
+<!-- ══════════════════════════════════════════════════════════════
+     TOAST
+═══════════════════════════════════════════════════════════════ -->
+<div id="toast" class="fixed bottom-6 right-6 z-[200] bg-slate-900 text-white text-sm px-5 py-3 rounded-xl shadow-xl flex items-center gap-2 opacity-0 translate-y-4 pointer-events-none">
+  <span class="material-symbols-outlined text-primary text-lg" id="toast-icon">check_circle</span>
+  <span id="toast-msg"></span>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — PAINEL ADMIN: EDITAR EMENTA
+     Visível para utilizadores com role === 'admin' ou 'teacher'
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-overlay"
+     class="fixed inset-0 z-[150] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none">
+  <div id="modal-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto opacity-0 scale-95">
+
+    <!-- Cabeçalho do modal -->
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+      <div>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white">Editar Ementa Semanal</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Preencha os 5 dias e clique em Guardar.</p>
+      </div>
+      <button onclick="fecharModal()"
+        class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Formulário -->
+    <div class="px-6 py-5 flex flex-col gap-5">
+
+      <!-- Label da semana (calculado automaticamente) -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">
+          Período da semana
+          <span class="text-xs font-normal text-slate-400 ml-1">(calculado automaticamente pela data do dispositivo)</span>
+        </label>
+        <div id="admin-label-display"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 text-sm text-slate-500 dark:text-slate-400 italic select-none">
+          —
+        </div>
+        <input id="admin-label" type="hidden" value=""/>
+      </div>
+
+      <!-- Offset da semana -->
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-bold text-slate-700 dark:text-slate-300">
+          Semana
+          <span class="text-xs font-normal text-slate-400 ml-1">(0 = actual · -1 = anterior · 1 = seguinte)</span>
+        </label>
+        <select id="admin-offset"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none transition appearance-none">
+          <option value="-2">-2 · Há duas semanas</option>
+          <option value="-1">-1 · Semana passada</option>
+          <option value="0" selected> 0 · Semana actual</option>
+          <option value="1"> 1 · Próxima semana</option>
+          <option value="2"> 2 · Daqui a duas semanas</option>
+        </select>
+      </div>
+
+      <!-- Separador -->
+      <div class="border-t border-slate-100 dark:border-slate-800"></div>
+
+      <!-- Um bloco por dia -->
+      <p class="text-xs font-bold text-slate-400 uppercase tracking-widest">Pratos por dia</p>
+
+      <div class="flex flex-col gap-4" id="admin-dias-form">
+        <!-- gerado pelo JS — ver buildAdminForm() -->
+      </div>
+
+    </div>
+
+    <!-- Rodapé -->
+    <div class="px-6 py-5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 sticky bottom-0 bg-white dark:bg-slate-900">
+      <button onclick="fecharModal()"
+        class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+        Cancelar
+      </button>
+      <button onclick="guardarEmenta()"
+        class="px-8 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
+        <span class="material-symbols-outlined text-lg" id="btn-guardar-icon">save</span>
+        <span id="btn-guardar-txt">Guardar na Base de Dados</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     LAYOUT PRINCIPAL
+═══════════════════════════════════════════════════════════════ -->
+<div class="flex h-screen overflow-hidden">
+
+  <!-- Overlay para móvel -->
+<div data-sidebar-overlay class="fixed inset-0 bg-black/50 lg:hidden z-30" onclick="toggleSidebar()"></div>
+  <!-- ── SIDEBAR ──────────────────────────────────────────────── -->
+  <aside id="sidebar" class="w-64 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0">
+    <div class="p-6 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3">
+      <div class="bg-primary text-white p-1.5 rounded-lg flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-2xl">school</span>
+      </div>
+      <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">D - <span class="text-primary">ESMC</span></h2>
+    </div>
+
+    <nav class="flex-1 py-6 overflow-y-auto">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 px-8 mb-2">Navegação</p>
+      <a href="index.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm font-medium">Dashboard</span>
+      </a>
+      <a href="info.html" class="sidebar-link-active flex items-center gap-3 px-8 py-3 transition-colors">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span class="text-sm font-medium">Horários &amp; Ementa</span>
+      </a>
+      <a href="feed.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">forum</span>
+        <span class="text-sm font-medium">Fórum Escolar</span>
+      </a>
+      <a href="profile.html" class="flex items-center gap-3 px-8 py-3 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined">person</span>
+        <span class="text-sm font-medium">Perfil</span>
+      </a>
+    </nav>
+
+    <div class="border-t border-slate-200 dark:border-slate-800">
+      <div class="px-6 py-4 flex items-center gap-3">
+        <div id="sidebar-avatar" class="w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold text-slate-900 dark:text-white truncate" id="sidebar-user-name">Utilizador</p>
+          <p class="text-xs text-slate-400 truncate" id="sidebar-user-role">—</p>
+        </div>
+
+      </div>
+      <div class="px-4 pb-4">
+        <button onclick="logout()"
+          class="flex w-full items-center gap-3 px-4 py-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+          <span class="material-symbols-outlined">logout</span>
+          <span class="text-sm font-bold">Sair da Conta</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── ÁREA PRINCIPAL ───────────────────────────────────────── -->
+  <div class="flex-1 flex flex-col overflow-hidden">
+
+    <!-- Topbar -->
+    <div class="shrink-0 h-14 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-6 gap-4">
+      <div class="flex items-center gap-3">
+        <button id="sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden h-9 w-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div>
+          <h1 class="text-base font-black text-slate-900 dark:text-white leading-tight">Informações e Horários</h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Escola Secundária Marques de Castilho</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-notif" onclick="togglePainelNotif(event)"
+          class="relative h-9 w-9 flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-primary transition-colors">
+          <span class="material-symbols-outlined text-xl">notifications</span>
+          <span id="notif-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[9px] font-black rounded-full flex items-center justify-center leading-none"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scroll principal -->
+    <main class="flex-1 overflow-y-auto bg-slate-50 dark:bg-background-dark" id="main-scroll">
+      <div class="max-w-5xl mx-auto px-6 py-10 flex flex-col gap-16">
+
+        <!-- ════════════════════════════════════════════════════
+             SECÇÃO EVENTOS
+        ═══════════════════════════════════════════════════════ -->
+        <section id="sec-eventos" class="scroll-mt-6">
+          <div class="flex items-end justify-between mb-6">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
+                <span class="material-symbols-outlined text-sm">event</span>Eventos
+              </div>
+              <h2 class="text-2xl font-black text-slate-900 dark:text-white">Eventos Escolares</h2>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5">Actividades e iniciativas da comunidade escolar</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <!-- Botão admin: criar evento -->
+              <button id="btn-criar-evento" onclick="abrirModalEvento()"
+                class="hidden h-9 px-4 rounded-xl bg-primary text-white font-bold text-xs hover:brightness-110 transition-all flex items-center gap-1.5 shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-base">add</span>Novo evento
+              </button>
+              <button onclick="abrirPainelEventos()"
+                class="flex items-center gap-1.5 text-primary text-sm font-bold hover:underline">
+                Ver todos <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </button>
+            </div>
+          </div>
+          <!-- Grid de eventos (3 mais recentes) -->
+          <div id="eventos-grid" class="grid md:grid-cols-3 gap-6">
+            <div class="md:col-span-3 py-10 text-center text-slate-400 text-sm">
+              <span class="material-symbols-outlined animate-spin mr-1 align-middle">refresh</span>A carregar eventos...
+            </div>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════════════
+             SECÇÃO EMENTA
+        ═══════════════════════════════════════════════════════ -->
+        <section id="sec-ementa" class="scroll-mt-6">
+          <div class="flex items-end justify-between mb-8">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
+                <span class="material-symbols-outlined text-sm">restaurant</span>Cantina
+              </div>
+              <h2 class="text-2xl font-black text-slate-900 dark:text-white">Ementa Semanal</h2>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5" id="ementa-semana">A carregar...</p>
+            </div>
+
+            <!-- Controlos da ementa -->
+            <div class="flex items-center gap-2">
+              <!-- Botão admin — só aparece para administradores -->
+              <button id="btn-admin-ementa" onclick="abrirModal()"
+                class="hidden h-9 px-4 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs hover:bg-amber-500 hover:text-white hover:border-amber-500 transition-all flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">edit_note</span>
+                Editar Ementa
+              </button>
+              <!-- Navegação entre semanas -->
+              <button onclick="mudarSemana(-1)"
+                class="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-all">
+                <span class="material-symbols-outlined text-lg">chevron_left</span>
+              </button>
+              <button onclick="mudarSemana(1)"
+                class="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-all">
+                <span class="material-symbols-outlined text-lg">chevron_right</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Grid da ementa — preenchida por renderEmenta() -->
+          <div id="ementa-grid" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="col-span-full flex items-center justify-center py-10 text-slate-400 gap-2">
+              <span class="material-symbols-outlined animate-spin">refresh</span>
+              <span class="text-sm">A carregar ementa...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ════════════════════════════════════════════════════
+             SECÇÃO HORÁRIOS
+        ═══════════════════════════════════════════════════════ -->
+        <section id="sec-horarios" class="scroll-mt-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-3">
+                <span class="material-symbols-outlined text-sm">schedule</span>Horário
+              </div>
+              <h2 class="text-2xl font-black text-slate-900 dark:text-white" id="horario-titulo">Os Meus Horários</h2>
+              <p class="text-slate-500 dark:text-slate-400 text-sm mt-0.5" id="horario-turma">A carregar...</p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 shrink-0 items-end">
+
+
+              <!-- Selector de turma — só para admin (com pesquisa) -->
+              <div id="admin-turma-selector" class="hidden flex-col gap-1">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Turma</label>
+                <div class="relative">
+                  <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-base pointer-events-none">search</span>
+                  <input id="admin-turma-search" type="text" placeholder="Pesquisar turma..."
+                    autocomplete="off"
+                    class="h-9 pl-8 pr-3 w-44 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary outline-none"
+                    oninput="filtrarTurmasAdmin(this.value)"
+                    onfocus="abrirDropdownTurmas()"
+                    onkeydown="navDropdownTurmas(event)"/>
+                  <!-- Dropdown de resultados -->
+                  <div id="admin-turma-dropdown"
+                    class="hidden absolute top-full mt-1 left-0 w-56 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl z-30 max-h-52 overflow-y-auto">
+                  </div>
+                </div>
+                <!-- Turma seleccionada actualmente -->
+                <div id="admin-turma-seleccionada" class="hidden flex items-center gap-1.5 mt-0.5">
+                  <span id="admin-turma-label" class="text-xs font-bold text-primary"></span>
+                  <button onclick="limparSelTurmaAdmin()" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined text-sm">close</span>
+                  </button>
+                </div>
+                <!-- input hidden para compatibilidade com restante código -->
+                <select id="admin-turma-select" class="hidden" onchange="mudarTurmaAdmin(this.value)">
+                  <option value="">— Escolher turma —</option>
+                </select>
+              </div>
+
+              <!-- Selector de turma — só para professor (lista das suas turmas) -->
+              <div id="prof-turma-selector" class="hidden flex-col gap-1">
+                <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Turma</label>
+                <select id="prof-turma-select" onchange="mudarTurmaProf(this.value)"
+                  class="h-9 px-3 pr-8 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm font-bold text-slate-700 dark:text-slate-300 focus:ring-2 focus:ring-primary outline-none appearance-none cursor-pointer">
+                </select>
+              </div>
+
+              <button onclick="descarregarHorario()"
+                class="h-9 px-4 bg-primary text-white rounded-xl font-bold text-sm hover:brightness-110 transition-all flex items-center gap-2 shadow-lg shadow-primary/20">
+                <span class="material-symbols-outlined text-lg">download</span>Descarregar
+              </button>
+              <!-- Botões só para admin -->
+              <button id="btn-gerir-turmas" onclick="abrirModalTurmas()"
+                class="hidden h-9 px-4 rounded-xl bg-violet-100 text-violet-700 border border-violet-200 font-bold text-sm hover:bg-violet-600 hover:text-white hover:border-violet-600 transition-all items-center gap-2">
+                <span class="material-symbols-outlined text-lg">group</span>Turmas
+              </button>
+              <!-- Dropdown Horário -->
+              <div id="btn-gerir-horario" class="hidden relative">
+                <button onclick="toggleDropdownHorario(event)"
+                  class="h-9 px-4 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 font-bold text-sm hover:bg-amber-500 hover:text-white hover:border-amber-500 transition-all flex items-center gap-2">
+                  <span class="material-symbols-outlined text-lg">edit_calendar</span>Horário
+                  <span class="material-symbols-outlined text-base">expand_more</span>
+                </button>
+                <div id="dropdown-horario"
+                  class="hidden absolute right-0 top-11 z-30 w-48 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-xl overflow-hidden">
+                  <button onclick="abrirModalHorario('criar'); fecharDropdownHorario()"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-primary/10 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined text-base text-primary">add_circle</span>
+                    Criar horário
+                  </button>
+                  <div class="border-t border-slate-100 dark:border-slate-700"></div>
+                  <button onclick="abrirModalHorario('editar'); fecharDropdownHorario()"
+                    class="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-amber-50 hover:text-amber-600 transition-colors">
+                    <span class="material-symbols-outlined text-base text-amber-500">edit</span>
+                    Editar horário
+                  </button>
+                </div>
+              </div>
+              <button onclick="window.print()"
+                class="h-9 w-9 flex items-center justify-center rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 hover:bg-slate-100 transition-all">
+                <span class="material-symbols-outlined text-lg">print</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex gap-2 mb-5 overflow-x-auto pb-1 flex-wrap">
+            <button onclick="filtrarDia('Todos')" data-dia="Todos"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Todos</button>
+            <button onclick="filtrarDia('Segunda')" data-dia="Segunda"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Segunda</button>
+            <button onclick="filtrarDia('Terça')" data-dia="Terça"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Terça</button>
+            <button onclick="filtrarDia('Quarta')" data-dia="Quarta"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Quarta</button>
+            <button onclick="filtrarDia('Quinta')" data-dia="Quinta"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Quinta</button>
+            <button onclick="filtrarDia('Sexta')" data-dia="Sexta"
+              class="dia-btn px-4 py-1.5 rounded-full text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-colors shrink-0">Sexta</button>
+          </div>
+
+          <!-- Tabela -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50">
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Hora</th>
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Dia</th>
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Disciplina</th>
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Sala</th>
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Professor</th>
+                    <th class="py-3.5 px-5 text-xs font-bold text-slate-500 uppercase tracking-wider">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="horario-body">
+                  <tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">
+                    <span class="material-symbols-outlined animate-spin mr-1 align-middle">refresh</span>A carregar...
+                  </td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="text-center text-slate-400 text-xs pb-4">
+          © 2026 D-ESMC — HuntersDEV.
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — GERIR TURMAS (admin)
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-turmas-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-turmas-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col opacity-0 scale-95 transition-all duration-200 mx-4">
+
+    <!-- Cabeçalho -->
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800">
+      <div>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white">Gerir Turmas</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Turmas criadas aqui ficam disponíveis para selecção de horário e registo de alunos.</p>
+      </div>
+      <button onclick="fecharModalTurmas()" class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Lista de turmas existentes -->
+    <div class="px-6 pt-4 pb-2">
+      <div id="mt-lista" class="flex flex-col gap-2 max-h-52 overflow-y-auto pr-1"></div>
+    </div>
+
+    <div class="px-6 py-3 border-t border-b border-slate-100 dark:border-slate-800">
+      <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Adicionar turma</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500">ID <span class="text-slate-300 font-normal">(sem º)</span></label>
+          <input id="mt-id" type="text" maxlength="6" placeholder="ex: 12A"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none uppercase"
+            oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,''); mtAutoFill()"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500">Nome</label>
+          <input id="mt-nome" type="text" placeholder="ex: 12ºA"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500">Ano</label>
+          <select id="mt-ano" class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none">
+            <option value="">—</option>
+            <option>10</option><option>11</option><option>12</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500">Letra</label>
+          <select id="mt-letra" class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none">
+            <option value="">—</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1 mt-3">
+        <label class="text-xs font-bold text-slate-500">Curso / Área <span class="text-slate-300 font-normal">(opcional)</span></label>
+        <input id="mt-curso" type="text" placeholder="ex: Ciências e Tecnologias"
+          class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+    </div>
+
+    <!-- Rodapé -->
+    <div class="px-6 py-4 flex items-center justify-between gap-3">
+      <button onclick="fecharModalTurmas()"
+        class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm hover:bg-slate-200 transition-colors">
+        Fechar
+      </button>
+      <button onclick="mtGuardarTurma()"
+        class="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-primary/20 flex items-center gap-2">
+        <span class="material-symbols-outlined text-lg" id="mt-btn-icon">add</span>
+        <span id="mt-btn-txt">Adicionar Turma</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — GERIR HORÁRIO (admin)
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-horario-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-horario-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col opacity-0 scale-95 transition-all duration-200 mx-4">
+
+    <!-- Cabeçalho -->
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div>
+        <h2 class="text-lg font-black text-slate-900 dark:text-white" id="mh-titulo">Horário</h2>
+        <p class="text-xs text-slate-400 mt-0.5" id="mh-sub">Seleccione a turma e o dia da semana.</p>
+      </div>
+      <button onclick="fecharModalHorario()" class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <!-- Selector de turma -->
+    <div class="px-6 pt-4 pb-0 shrink-0">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Turma</label>
+        <select id="mh-turma-select" onchange="mhTurmaAlterada()"
+          class="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold focus:ring-2 focus:ring-primary outline-none appearance-none cursor-pointer">
+          <option value="">A carregar turmas...</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Abas de dias da semana -->
+    <div class="px-6 pt-4 shrink-0">
+      <div class="flex gap-1 bg-slate-100 dark:bg-slate-800 rounded-xl p-1">
+        <button onclick="mhMudarDia('Segunda')" data-mhdia="Segunda" class="mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Seg</button>
+        <button onclick="mhMudarDia('Terça')"   data-mhdia="Terça"   class="mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Ter</button>
+        <button onclick="mhMudarDia('Quarta')"  data-mhdia="Quarta"  class="mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Qua</button>
+        <button onclick="mhMudarDia('Quinta')"  data-mhdia="Quinta"  class="mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Qui</button>
+        <button onclick="mhMudarDia('Sexta')"   data-mhdia="Sexta"   class="mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-500">Sex</button>
+      </div>
+      <!-- Info do dia activo -->
+      <div class="flex items-center justify-between mt-3">
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest" id="mh-dia-label">Segunda-feira</p>
+        <div class="flex items-center gap-2">
+          <span id="mh-save-status" class="text-xs text-slate-400 hidden flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm animate-spin">refresh</span>A guardar...
+          </span>
+          <button onclick="mhAdicionarAula()"
+            class="h-7 px-3 rounded-lg bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">add</span>Adicionar aula
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista de aulas do dia -->
+    <div id="mh-aulas-container" class="flex-1 overflow-y-auto px-6 py-4 flex flex-col gap-3 min-h-[200px]"></div>
+
+    <!-- Rodapé -->
+    <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+      <button onclick="mhApagarDia()"
+        class="px-4 py-2.5 rounded-xl bg-red-50 text-red-500 border border-red-200 font-bold text-sm hover:bg-red-500 hover:text-white transition-all flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-base">delete_sweep</span>Limpar dia
+      </button>
+      <div class="flex items-center gap-3">
+        <button onclick="fecharModalHorario()"
+          class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm hover:bg-slate-200 transition-colors">
+          Fechar
+        </button>
+        <button onclick="mhGuardarDia()"
+          class="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg" id="mh-btn-icon">save</span>
+          <span id="mh-btn-txt">Guardar dia</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PAINEL LATERAL — TODOS OS EVENTOS
+═══════════════════════════════════════════════════════════════ -->
+<div id="painel-eventos-overlay"
+     class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200"
+     onclick="fecharPainelEventos()"></div>
+<div id="painel-eventos"
+     class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl flex flex-col translate-x-full transition-transform duration-300">
+
+  <!-- Header painel -->
+  <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800 shrink-0">
+    <div>
+      <h2 class="text-lg font-black text-slate-900 dark:text-white">Todos os Eventos</h2>
+      <p class="text-xs text-slate-400 mt-0.5" id="painel-contagem">A carregar...</p>
+    </div>
+    <button onclick="fecharPainelEventos()" class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+
+  <!-- Filtro por categoria -->
+  <div class="px-6 py-3 border-b border-slate-100 dark:border-slate-800 flex gap-2 overflow-x-auto shrink-0">
+    <button onclick="filtrarEventosPainel('todos')" data-cat="todos"
+      class="ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors bg-primary text-white">
+      Todos
+    </button>
+    <button onclick="filtrarEventosPainel('Académico')" data-cat="Académico"
+      class="ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-primary/10 hover:text-primary">
+      Académico
+    </button>
+    <button onclick="filtrarEventosPainel('Desporto')" data-cat="Desporto"
+      class="ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-primary/10 hover:text-primary">
+      Desporto
+    </button>
+    <button onclick="filtrarEventosPainel('Cultura')" data-cat="Cultura"
+      class="ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-primary/10 hover:text-primary">
+      Cultura
+    </button>
+    <button onclick="filtrarEventosPainel('Outro')" data-cat="Outro"
+      class="ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-primary/10 hover:text-primary">
+      Outro
+    </button>
+  </div>
+
+  <!-- Lista scrollável -->
+  <div id="painel-eventos-lista" class="flex-1 overflow-y-auto px-4 py-4 flex flex-col gap-3"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — CRIAR / EDITAR EVENTO (admin)
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-evento-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-evento-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto opacity-0 scale-95 transition-all duration-200 mx-4">
+
+    <div class="flex items-center justify-between px-6 py-5 border-b border-slate-200 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+      <h2 class="text-lg font-black text-slate-900 dark:text-white" id="modal-evento-titulo">Novo Evento</h2>
+      <button onclick="fecharModalEvento()" class="h-9 w-9 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="px-6 py-5 flex flex-col gap-4">
+
+      <!-- Preview da foto via URL -->
+      <div class="flex flex-col gap-2">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Foto do evento <span class="font-normal opacity-50">(URL de imagem)</span></label>
+        <input id="ev-foto-url" type="text" placeholder="https://exemplo.com/imagem.jpg"
+          class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"
+          oninput="evUrlFoto(this.value)"/>
+        <div id="ev-foto-preview-wrap" class="hidden relative aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800">
+          <img id="ev-foto-preview" src="" alt="" class="w-full h-full object-cover"/>
+          <button type="button" onclick="evLimparFoto()"
+            class="absolute top-2 right-2 h-7 w-7 flex items-center justify-center rounded-lg bg-black/50 text-white hover:bg-red-500 transition-colors">
+            <span class="material-symbols-outlined text-base">close</span>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">Pode usar links do Google Drive, Imgur, ou qualquer imagem pública. No Google Drive: clique direito → "Obter link" → substitua <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">/file/d/ID/view</code> por <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">/uc?id=ID</code></p>
+      </div>
+
+      <!-- Título -->
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Título *</label>
+        <input id="ev-titulo" type="text" placeholder="ex: Feira de Ciências Anual"
+          class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+
+      <!-- Descrição -->
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Descrição *</label>
+        <textarea id="ev-descricao" rows="3" placeholder="Descreva o evento..."
+          class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none resize-none"></textarea>
+      </div>
+
+      <!-- Categoria + Local -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Categoria</label>
+          <select id="ev-categoria" class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none">
+            <option>Académico</option>
+            <option>Desporto</option>
+            <option>Cultura</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Local</label>
+          <input id="ev-local" type="text" placeholder="ex: Átrio Principal"
+            class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+      </div>
+
+      <!-- Data início + fim -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Data e hora início *</label>
+          <input id="ev-inicio" type="datetime-local"
+            class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Data e hora fim</label>
+          <input id="ev-fim" type="datetime-local"
+            class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+      </div>
+
+      <!-- Vagas -->
+      <div class="flex flex-col gap-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Vagas <span class="font-normal opacity-50">(0 = ilimitado)</span></label>
+        <input id="ev-vagas" type="number" min="0" value="0"
+          class="px-3 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-primary outline-none w-32"/>
+      </div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+      <div class="flex gap-2">
+        <button onclick="fecharModalEvento()"
+          class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-bold text-sm hover:bg-slate-200 transition-colors">
+          Cancelar
+        </button>
+        <button id="btn-apagar-evento" onclick="apagarEvento()"
+          class="hidden px-4 py-2.5 rounded-xl bg-red-50 text-red-500 border border-red-200 font-bold text-sm hover:bg-red-500 hover:text-white transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">delete</span>Apagar
+        </button>
+      </div>
+      <button onclick="guardarEvento()"
+        class="px-8 py-2.5 rounded-xl bg-primary text-white font-bold text-sm hover:brightness-110 transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
+        <span class="material-symbols-outlined text-lg" id="ev-btn-icon">save</span>
+        <span id="ev-btn-txt">Guardar Evento</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — DETALHE DO EVENTO (todos os roles)
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-detalhe-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-detalhe-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto opacity-0 scale-95 transition-all duration-200 mx-4">
+
+    <!-- Imagem topo -->
+    <div id="detalhe-img-wrap" class="relative aspect-video overflow-hidden rounded-t-2xl hidden">
+      <img id="detalhe-img" src="" alt="" class="w-full h-full object-cover"/>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <span id="detalhe-estado-badge" class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-black"></span>
+    </div>
+
+    <div class="px-6 py-5 flex flex-col gap-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span id="detalhe-cat" class="text-xs font-bold uppercase tracking-wider"></span>
+            <span id="detalhe-estado-inline" class="px-2 py-0.5 rounded-full text-[10px] font-black"></span>
+          </div>
+          <h2 id="detalhe-titulo" class="text-xl font-black text-slate-900 dark:text-white"></h2>
+        </div>
+        <button onclick="fecharModalDetalhe()" class="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <p id="detalhe-descricao" class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed"></p>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <span class="material-symbols-outlined text-primary text-lg shrink-0">calendar_month</span>
+          <span id="detalhe-data"></span>
+        </div>
+        <div class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400">
+          <span class="material-symbols-outlined text-primary text-lg shrink-0">schedule</span>
+          <span id="detalhe-hora"></span>
+        </div>
+        <div id="detalhe-local-wrap" class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 col-span-2">
+          <span class="material-symbols-outlined text-primary text-lg shrink-0">location_on</span>
+          <span id="detalhe-local"></span>
+        </div>
+        <div id="detalhe-vagas-wrap" class="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-400 col-span-2">
+          <span class="material-symbols-outlined text-primary text-lg shrink-0">group</span>
+          <span id="detalhe-vagas"></span>
+        </div>
+      </div>
+
+      <!-- Botão inscrição -->
+      <div id="detalhe-inscricao-wrap" class="mt-2"></div>
+
+      <!-- Botões admin (editar e informações) -->
+      <div id="detalhe-admin-wrap" class="hidden mt-1 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
+        <button id="detalhe-btn-editar" onclick=""
+          class="w-full h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 font-bold text-sm hover:bg-amber-500 hover:text-white transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">edit</span>Editar evento
+        </button>
+        <button id="detalhe-btn-info" onclick=""
+          class="w-full h-10 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 font-bold text-sm hover:bg-blue-500 hover:text-white transition-all flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">info</span>Informações
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — CONFIRMAR CANCELAMENTO DE INSCRIÇÃO
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-cancelar-overlay"
+     class="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-cancelar-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm opacity-0 scale-95 transition-all duration-200 mx-4 p-6 flex flex-col gap-5">
+
+    <div class="flex items-start gap-4">
+      <div class="h-11 w-11 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-red-500">event_busy</span>
+      </div>
+      <div>
+        <h3 class="text-base font-black text-slate-900 dark:text-white">Cancelar inscrição?</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1" id="cancelar-evento-nome"></p>
+      </div>
+    </div>
+
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+      Tem a certeza que deseja cancelar a sua inscrição neste evento? Esta acção pode ser revertida inscrevendo-se novamente.
+    </p>
+
+    <div class="flex gap-3">
+      <button onclick="fecharModalCancelar()"
+        class="flex-1 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-sm hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+        Manter inscrição
+      </button>
+      <button onclick="cancelarInscricao()"
+        class="flex-1 h-11 rounded-xl bg-red-500 text-white font-bold text-sm hover:bg-red-600 transition-colors flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-base" id="cancelar-btn-icon">event_busy</span>
+        <span id="cancelar-btn-txt">Cancelar inscrição</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MODAL — INFORMAÇÕES DO EVENTO (listar inscrições)
+═══════════════════════════════════════════════════════════════ -->
+<div id="modal-info-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-info-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto opacity-0 scale-95 transition-all duration-200 mx-4">
+    
+    <div class="px-6 py-5 flex flex-col gap-4 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="info-titulo" class="text-lg font-black text-slate-900 dark:text-white"></h2>
+          <p id="info-data" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="fecharModalInfo()" class="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="info-inscricoes" class="px-6 py-4 flex flex-col gap-3">
+      <div class="py-8 text-center text-slate-400 text-sm">
+        <span class="material-symbols-outlined animate-spin mr-1 align-middle">refresh</span>A carregar inscrições...
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     PAINEL DE NOTIFICAÇÕES
+═══════════════════════════════════════════════════════════════ -->
+<div id="notif-overlay" class="fixed inset-0 z-40 pointer-events-none"></div>
+<div id="notif-painel"
+     class="fixed z-50 w-80 max-h-[480px] flex flex-col bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 opacity-0 scale-95 pointer-events-none transition-all duration-200 origin-top-right"
+     style="top:56px; right:16px;">
+
+  <!-- Cabeçalho -->
+  <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+    <h3 class="text-sm font-black text-slate-900 dark:text-white">Notificações</h3>
+    <button id="notif-marcar-todas" onclick="marcarTodasLidas()"
+      class="text-xs font-bold text-primary hover:underline hidden">
+      Marcar todas como lidas
+    </button>
+  </div>
+
+  <!-- Lista de notificações -->
+  <div id="notif-lista" class="flex-1 overflow-y-auto">
+    <div class="flex flex-col items-center gap-3 py-10 text-slate-400">
+      <span class="material-symbols-outlined text-3xl">notifications_none</span>
+      <p class="text-xs">Não há novas notificações</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script type="module">
+
+// ─────────────────────────────────────────────────────────────
+//  FIREBASE — descomente e cole as suas chaves quando pronto
+// ─────────────────────────────────────────────────────────────
+import { initializeApp }       from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged }
+                               from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, getDocs, query, orderBy, where, limit, Timestamp, serverTimestamp, onSnapshot, writeBatch }
+                               from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey:            "AIzaSyBvgOxRdAyknjVgsL1D3zACAVTbZXHD718",
+  authDomain:        "d-esmc.firebaseapp.com",
+  projectId:         "d-esmc",
+  storageBucket:     "d-esmc.firebasestorage.app",
+  messagingSenderId: "294329834193",
+  appId:             "1:294329834193:web:364a5e921261d4edf8c3f0"
+};
+
+const app     = initializeApp(firebaseConfig);
+const auth    = getAuth(app);
+const db      = getFirestore(app);
+
+// ─────────────────────────────────────────────────────────────
+//  AUTH GUARD + DADOS DO UTILIZADOR
+// ─────────────────────────────────────────────────────────────
+const rawUser = sessionStorage.getItem('castilho_user');
+if (!rawUser) { window.location.href = 'login.html'; }
+const currentUser = JSON.parse(rawUser || '{}');
+
+const ROLE_LABELS = { student:'Aluno', teacher:'Professor', admin:'Administrador' };
+const AVATAR_BG   = {
+  admin:   'bg-primary/20 text-primary',
+  teacher: 'bg-amber-100 text-amber-700',
+  student: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
+};
+
+function iniciais(n) { return (n||'U').split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase(); }
+
+document.getElementById('sidebar-user-name').textContent = currentUser.name || 'Utilizador';
+document.getElementById('sidebar-user-role').textContent = ROLE_LABELS[currentUser.role] || '—';
+
+const av = document.getElementById('sidebar-avatar');
+if (av) { 
+  av.className = `w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${AVATAR_BG[currentUser.role]||AVATAR_BG.student}`; 
+  av.textContent = iniciais(currentUser.name||currentUser.email); 
+}
+
+// Mostra botão de edição apenas para admins
+if (currentUser.role === 'admin') {
+  document.getElementById('btn-admin-ementa').classList.remove('hidden');
+  document.getElementById('btn-admin-ementa').classList.add('flex');
+}
+
+// ─────────────────────────────────────────────────────────────
+//  DETECTAR DIA DA SEMANA AUTOMATICAMENTE
+// ─────────────────────────────────────────────────────────────
+const DIAS_SEMANA = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const DIA_HOJE    = DIAS_SEMANA[new Date().getDay()]; // ex: "Quarta"
+
+// ─────────────────────────────────────────────────────────────
+//  DADOS LOCAIS (demo — substituir por Firebase abaixo)
+//  Nota: o campo "hoje" já não existe nos dados.
+//        É calculado automaticamente pelo DIA_HOJE acima.
+// ─────────────────────────────────────────────────────────────
+let CACHE_EMENTA = {
+  0: {
+    label: "Semana de 23 Out – 27 Out",
+    offset: 0,
+    dias: [
+      { dia:"Segunda", prato:"Frango Assado",         detalhe:"Com salada e arroz" },
+      { dia:"Terça",   prato:"Filetes de Peixe",      detalhe:"Legumes a vapor e batata" },
+      { dia:"Quarta",  prato:"Massa à Bolonhesa",     detalhe:"Pão de alho e fruta" },
+      { dia:"Quinta",  prato:"Estufado de Legumes",   detalhe:"Couscous e grão" },
+      { dia:"Sexta",   prato:"Hambúrguer de Novilho", detalhe:"Batata frita e coleslaw" },
+    ]
+  },
+  "-1": {
+    label: "Semana de 16 Out – 20 Out",
+    offset: -1,
+    dias: [
+      { dia:"Segunda", prato:"Bacalhau à Brás",    detalhe:"Com salada verde" },
+      { dia:"Terça",   prato:"Frango Grelhado",    detalhe:"Arroz e legumes" },
+      { dia:"Quarta",  prato:"Sopa + Pizas",       detalhe:"Sobremesa incluída" },
+      { dia:"Quinta",  prato:"Carne de Porco",     detalhe:"Com esparguete" },
+      { dia:"Sexta",   prato:"Omelete de Legumes", detalhe:"Batata cozida e salada" },
+    ]
+  },
+  1: {
+    label: "Semana de 30 Out – 3 Nov",
+    offset: 1,
+    dias: [
+      { dia:"Segunda", prato:"Arroz de Pato",       detalhe:"Com laranja" },
+      { dia:"Terça",   prato:"Salmão no Forno",     detalhe:"Batata doce e brócolos" },
+      { dia:"Quarta",  prato:"Lasanha de Carne",    detalhe:"Salada e pão" },
+      { dia:"Quinta",  prato:"Feijão com Chouriço", detalhe:"Arroz e salada" },
+      { dia:"Sexta",   prato:"Peixe Frito",         detalhe:"Arroz de tomate" },
+    ]
+  }
+};
+
+const DADOS_HORARIO = {
+  turma: "Turma 12ºA — Ciências e Tecnologias",
+  aulas: [
+    { dia:"Segunda", hora:"08:30 – 10:00", disciplina:"Matemática A",    sala:"Sala 14", professor:"Prof. Silva",    estado:"CONCLUÍDA"  },
+    { dia:"Segunda", hora:"10:15 – 11:45", disciplina:"Física e Química",sala:"Lab 2",   professor:"Prof. Santos",   estado:"A DECORRER" },
+    { dia:"Segunda", hora:"12:00 – 13:30", disciplina:"Filosofia",        sala:"Sala 05", professor:"Prof. Ferreira", estado:"PRÓXIMA"    },
+    { dia:"Segunda", hora:"14:30 – 16:00", disciplina:"Inglês L2",        sala:"Sala 22", professor:"Prof. Costa",    estado:"PRÓXIMA"    },
+    { dia:"Terça",   hora:"08:30 – 10:00", disciplina:"Biologia",         sala:"Lab 1",   professor:"Prof. Moreira",  estado:"PRÓXIMA"    },
+    { dia:"Terça",   hora:"10:15 – 11:45", disciplina:"Português",        sala:"Sala 08", professor:"Prof. Nunes",    estado:"PRÓXIMA"    },
+    { dia:"Quarta",  hora:"09:00 – 10:30", disciplina:"Ed. Física",       sala:"Ginásio", professor:"Prof. Ramos",    estado:"PRÓXIMA"    },
+    { dia:"Quarta",  hora:"11:00 – 12:30", disciplina:"Matemática A",    sala:"Sala 14", professor:"Prof. Silva",    estado:"PRÓXIMA"    },
+    { dia:"Quinta",  hora:"08:30 – 10:00", disciplina:"Física e Química",sala:"Lab 2",   professor:"Prof. Santos",   estado:"PRÓXIMA"    },
+    { dia:"Quinta",  hora:"14:00 – 15:30", disciplina:"Inglês L2",        sala:"Sala 22", professor:"Prof. Costa",    estado:"PRÓXIMA"    },
+    { dia:"Sexta",   hora:"09:00 – 10:30", disciplina:"Filosofia",        sala:"Sala 05", professor:"Prof. Ferreira", estado:"PRÓXIMA"    },
+    { dia:"Sexta",   hora:"11:00 – 12:30", disciplina:"Biologia",         sala:"Lab 1",   professor:"Prof. Moreira",  estado:"PRÓXIMA"    },
+  ]
+};
+
+// ─────────────────────────────────────────────────────────────
+//  ESTADO
+// ─────────────────────────────────────────────────────────────
+let semanaActual = 0;
+
+// Dia de filtro inicial = dia útil actual do dispositivo
+// Ao fim de semana (Sáb=6, Dom=0) avança para Segunda
+const _diaHojeIdx = new Date().getDay(); // 0=Dom…6=Sáb
+const _DIA_UTIL_HOJE = _diaHojeIdx === 0 || _diaHojeIdx === 6
+  ? 'Segunda'
+  : DIAS_SEMANA[_diaHojeIdx]; // ex: "Terça"
+let diaFiltro = _DIA_UTIL_HOJE;
+
+// ─────────────────────────────────────────────────────────────
+//  EMENTA — renderização com "hoje" automático
+// ─────────────────────────────────────────────────────────────
+function renderEmenta() {
+  const d = CACHE_EMENTA[semanaActual];
+  if (!d) {
+    document.getElementById('ementa-semana').textContent = 'Sem dados para esta semana.';
+    document.getElementById('ementa-grid').innerHTML =
+      `<div class="col-span-full flex flex-col items-center justify-center py-12 text-slate-400 gap-2">
+         <span class="material-symbols-outlined text-4xl">no_meals</span>
+         <p class="text-sm font-medium">Ementa não disponível para esta semana.</p>
+         ${currentUser.role === 'admin' ? `<button onclick="abrirModal()" class="mt-2 h-9 px-5 rounded-xl bg-amber-100 text-amber-700 font-bold text-xs hover:bg-amber-500 hover:text-white transition-colors flex items-center gap-1.5"><span class="material-symbols-outlined text-base">add_circle</span>Adicionar ementa</button>` : ''}
+       </div>`;
+    return;
+  }
+
+  document.getElementById('ementa-semana').textContent = semanaLabel(semanaActual);
+
+  // "hoje" calculado pelo dia real do dispositivo, só na semana actual
+  document.getElementById('ementa-grid').innerHTML = d.dias.map(dia => {
+    const eHoje = semanaActual === 0 && dia.dia === DIA_HOJE;
+    if (eHoje) return `
+      <div class="p-5 rounded-2xl bg-primary text-white relative overflow-hidden shadow-lg shadow-primary/30">
+        <div class="absolute top-3 right-3 bg-white/20 text-[10px] px-2 py-0.5 font-black rounded-full uppercase tracking-wider">HOJE</div>
+        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center mb-3">
+          <span class="material-symbols-outlined text-lg">restaurant</span>
+        </div>
+        <p class="font-black text-[10px] uppercase tracking-wider opacity-80 mb-1">${dia.dia}</p>
+        <p class="font-black text-base leading-tight">${dia.prato}</p>
+        <p class="text-white/70 text-xs mt-1">${dia.detalhe}</p>
+      </div>`;
+    return `
+      <div class="group p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary/40 hover:shadow-sm transition-all">
+        <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+          <span class="material-symbols-outlined text-lg">restaurant</span>
+        </div>
+        <p class="text-primary font-black text-[10px] uppercase tracking-wider mb-1">${dia.dia}</p>
+        <p class="font-bold text-slate-900 dark:text-white text-sm leading-tight">${dia.prato}</p>
+        <p class="text-slate-500 dark:text-slate-400 text-xs mt-1">${dia.detalhe}</p>
+      </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────
+//  CALCULA O LABEL "Semana de DD Mês – DD Mês" A PARTIR
+//  DA DATA REAL DO DISPOSITIVO + OFFSET DE SEMANAS
+// ─────────────────────────────────────────────────────────────
+function semanaLabel(offset) {
+  const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const hoje  = new Date();
+  // Segunda-feira da semana actual
+  const diaSemana = hoje.getDay() === 0 ? 6 : hoje.getDay() - 1; // 0=Seg … 6=Dom
+  const seg = new Date(hoje);
+  seg.setDate(hoje.getDate() - diaSemana + (offset * 7));
+  const sex = new Date(seg);
+  sex.setDate(seg.getDate() + 4);
+  const fmtSeg = `${seg.getDate()} ${MESES[seg.getMonth()]}`;
+  const fmtSex = `${sex.getDate()} ${MESES[sex.getMonth()]}`;
+  return `Semana de ${fmtSeg} – ${fmtSex}`;
+}
+
+async function mudarSemana(dir) {
+  semanaActual += dir;
+
+  // Se já temos em cache, renderiza de imediato; senão vai buscar ao Firestore
+  if (CACHE_EMENTA[semanaActual]) {
+    // Garante que o label reflecte a data real do dispositivo
+    CACHE_EMENTA[semanaActual].label = semanaLabel(semanaActual);
+    renderEmenta();
+  } else {
+    // Mostra loading enquanto carrega
+    document.getElementById('ementa-semana').textContent = 'A carregar...';
+    document.getElementById('ementa-grid').innerHTML =
+      `<div class="col-span-full flex items-center justify-center py-10 text-slate-400 gap-2">
+         <span class="material-symbols-outlined animate-spin">refresh</span>
+         <span class="text-sm">A carregar ementa...</span>
+       </div>`;
+    try {
+      const docId = semanaActual === 0  ? 'semana_atual'
+                  : semanaActual === -1 ? 'semana_anterior'
+                  : semanaActual === 1  ? 'semana_seguinte'
+                  : `semana_offset_${semanaActual}`;
+      const snap = await getDoc(doc(db, 'ementa', docId));
+      if (snap.exists()) {
+        const d = snap.data();
+        d.label = semanaLabel(semanaActual); // sempre data real
+        CACHE_EMENTA[semanaActual] = d;
+      }
+    } catch(err) {
+      console.error('Erro ao carregar semana:', err);
+    }
+    renderEmenta();
+  }
+}
+window.mudarSemana = mudarSemana;
+
+// ─────────────────────────────────────────────────────────────
+//  MODAL ADMIN — abrir / fechar / construir formulário
+// ─────────────────────────────────────────────────────────────
+const DIAS_FORM = ['Segunda','Terça','Quarta','Quinta','Sexta'];
+
+function buildAdminForm() {
+  // Pré-preenche com dados existentes da semana seleccionada no select
+  const offset = parseInt(document.getElementById('admin-offset').value);
+  const existente = CACHE_EMENTA[offset];
+
+  document.getElementById('admin-dias-form').innerHTML = DIAS_FORM.map((dia, i) => {
+    const pratoVal   = existente?.dias[i]?.prato   || '';
+    const detalheVal = existente?.dias[i]?.detalhe || '';
+    return `
+      <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-sm">restaurant</span>
+          </div>
+          <p class="text-sm font-black text-slate-900 dark:text-white">${dia}</p>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Prato principal</label>
+          <input id="prato-${dia}" type="text" value="${pratoVal}" placeholder="ex: Frango Assado"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Acompanhamento</label>
+          <input id="detalhe-${dia}" type="text" value="${detalheVal}" placeholder="ex: Com salada e arroz"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none transition"/>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// Re-constrói o form quando o utilizador muda o selector de semana
+document.getElementById('admin-offset').addEventListener('change', function() {
+  document.getElementById('admin-label-display').textContent = semanaLabel(parseInt(this.value));
+  buildAdminForm();
+});
+
+window.abrirModal = function() {
+  // Pré-selecciona a semana actual no modal
+  document.getElementById('admin-offset').value = semanaActual;
+  // Mostra o label calculado automaticamente
+  document.getElementById('admin-label-display').textContent = semanaLabel(semanaActual);
+  buildAdminForm();
+
+  const overlay = document.getElementById('modal-overlay');
+  const box     = document.getElementById('modal-box');
+  overlay.classList.remove('opacity-0','pointer-events-none');
+  setTimeout(() => { box.classList.remove('opacity-0','scale-95'); }, 10);
+};
+
+window.fecharModal = function() {
+  const overlay = document.getElementById('modal-overlay');
+  const box     = document.getElementById('modal-box');
+  box.classList.add('opacity-0','scale-95');
+  setTimeout(() => { overlay.classList.add('opacity-0','pointer-events-none'); }, 250);
+};
+
+// Fechar ao clicar fora do modal
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+
+// ─────────────────────────────────────────────────────────────
+//  GUARDAR EMENTA — local + Firebase
+// ─────────────────────────────────────────────────────────────
+window.guardarEmenta = async function() {
+  const offset = parseInt(document.getElementById('admin-offset').value);
+  const label  = semanaLabel(offset); // calculado automaticamente pela data real do dispositivo
+
+  // Valida e recolhe os dados dos 5 dias
+  const dias = [];
+  for (const dia of DIAS_FORM) {
+    const prato   = document.getElementById(`prato-${dia}`).value.trim();
+    const detalhe = document.getElementById(`detalhe-${dia}`).value.trim();
+    if (!prato) { showToast(`Falta o prato de ${dia}.`, 'error'); return; }
+    dias.push({ dia, prato, detalhe });
+    // Nota: sem campo "hoje" — é calculado automaticamente em renderEmenta()
+  }
+
+  // Estado de loading no botão
+  const btnIcon = document.getElementById('btn-guardar-icon');
+  const btnTxt  = document.getElementById('btn-guardar-txt');
+  btnIcon.textContent = 'refresh';
+  btnIcon.classList.add('animate-spin');
+  btnTxt.textContent  = 'A guardar...';
+
+  const novaEmenta = { label, offset, dias };
+
+  // ── 1. Guarda localmente (sempre funciona, mesmo sem Firebase) ──
+  CACHE_EMENTA[offset] = novaEmenta;
+
+  // ── 2. Guarda no Firebase Firestore ──────────────────────────
+  try {
+    const docId = offset === 0  ? 'semana_atual'
+                : offset === -1 ? 'semana_anterior'
+                : offset === 1  ? 'semana_seguinte'
+                : `semana_offset_${offset}`;
+
+    await setDoc(doc(db, 'ementa', docId), {
+      label,
+      offset,
+      dias,                              // array de { dia, prato, detalhe }
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.name || currentUser.email,
+    });
+    showToast('Ementa guardada na base de dados!', 'check_circle');
+  } catch (err) {
+    console.error(err);
+    showToast('Erro ao guardar no Firebase.', 'error');
+    // Restaura botão em caso de erro
+    btnIcon.classList.remove('animate-spin');
+    btnIcon.textContent = 'save';
+    btnTxt.textContent  = 'Guardar na Base de Dados';
+    return;
+  }
+
+  // Restaura botão
+  btnIcon.classList.remove('animate-spin');
+  btnIcon.textContent = 'save';
+  btnTxt.textContent  = 'Guardar na Base de Dados';
+
+  // Actualiza a ementa visível se estamos na semana que foi editada
+  if (semanaActual === offset) renderEmenta();
+
+  fecharModal();
+};
+
+// ─────────────────────────────────────────────────────────────
+//  CARREGAR EMENTA DO FIREBASE (substitui os dados locais)
+//  Descomente quando o Firebase estiver configurado
+// ─────────────────────────────────────────────────────────────
+async function carregarEmentaFirebase() {
+  try {
+    const snap = await getDocs(collection(db, 'ementa'));
+    snap.forEach(docSnap => {
+      const d = docSnap.data();
+      if (d.offset !== undefined) {
+        d.label = semanaLabel(d.offset); // data real do dispositivo
+        CACHE_EMENTA[d.offset] = d;
+      }
+    });
+    renderEmenta();
+  } catch (err) {
+    console.error('Erro ao carregar ementa:', err);
+    renderEmenta(); // usa dados locais como fallback
+  }
+}
+carregarEmentaFirebase();
+
+// ─────────────────────────────────────────────────────────────
+//  CALCULA O ESTADO DA AULA (CONCLUÍDA / A DECORRER / PRÓXIMA)
+//  com base na hora e dia real do dispositivo
+// ─────────────────────────────────────────────────────────────
+// Ordem correcta Segunda=0 … Sexta=4 para comparar dias da semana escolar
+const ORDEM_DIA = { 'Segunda':0,'Terça':1,'Quarta':2,'Quinta':3,'Sexta':4 };
+
+function calcularEstado(aula) {
+  const agora = new Date();
+
+  // Dia de hoje em ordem escolar (Segunda=0 … Sexta=4)
+  // getDay(): 0=Dom,1=Seg,2=Ter,3=Qua,4=Qui,5=Sex,6=Sab
+  const JS_PARA_ESCOLA = { 1:0, 2:1, 3:2, 4:3, 5:4 };
+  const ordemHoje = JS_PARA_ESCOLA[agora.getDay()]; // undefined ao fim-de-semana
+  const ordemAula = ORDEM_DIA[aula.dia];             // 0–4
+
+  // Ao fim-de-semana: tudo PRÓXIMA (a semana ainda não começou ou já acabou)
+  if (ordemHoje === undefined) return 'PRÓXIMA';
+
+  // Dias diferentes: passado ou futuro na semana
+  if (ordemAula !== ordemHoje) {
+    return ordemAula < ordemHoje ? 'CONCLUÍDA' : 'PRÓXIMA';
+  }
+
+  // Mesmo dia — compara horas. Formato: "HH:MM – HH:MM"
+  const partes = (aula.hora || '').split('–').map(s => s.trim());
+  if (partes.length < 2) return 'PRÓXIMA';
+
+  const [hIni, mIni] = partes[0].split(':').map(Number);
+  const [hFim, mFim] = partes[1].split(':').map(Number);
+  const minAgora = agora.getHours() * 60 + agora.getMinutes();
+  const minIni   = hIni * 60 + mIni;
+  const minFim   = hFim * 60 + mFim;
+
+  if (minAgora < minIni)  return 'PRÓXIMA';
+  if (minAgora <= minFim) return 'A DECORRER';
+  return 'CONCLUÍDA';
+}
+
+// ── HORÁRIO — dados activos carregados do Firestore por role ──
+
+const ESTADO_STYLE = {
+  "CONCLUÍDA":  "bg-green-100 text-green-700",
+  "A DECORRER": "bg-primary text-white",
+  "PRÓXIMA":    "bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400",
+};
+
+// Horário actualmente exibido (array de aulas)
+let AULAS_ACTIVAS = [];
+let TURMA_ACTIVA  = '';
+
+function renderHorario() {
+  document.getElementById('horario-turma').textContent = TURMA_ACTIVA || '—';
+
+  // Sincroniza o botão activo com o diaFiltro actual
+  document.querySelectorAll('.dia-btn').forEach(btn => {
+    const on = btn.dataset.dia === diaFiltro;
+    btn.className = `dia-btn px-4 py-1.5 rounded-full text-xs font-bold transition-colors shrink-0 ${
+      on ? 'bg-primary text-white'
+         : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-primary/10 hover:text-primary hover:border-primary/30'
+    }`;
+  });
+  const aulas = diaFiltro === "Todos"
+    ? AULAS_ACTIVAS
+    : AULAS_ACTIVAS.filter(a => a.dia === diaFiltro);
+
+  if (!aulas.length) {
+    document.getElementById('horario-body').innerHTML =
+      `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">Sem aulas para este dia.</td></tr>`;
+    return;
+  }
+  // Agrupa aulas por hora — pares de turno ficam na mesma linha
+  const grupos = [];
+  const vistas = new Set();
+  aulas.forEach(a => {
+    const chave = a.hora;
+    if (vistas.has(chave + (a.turno||'__'))) return;
+    vistas.add(chave + (a.turno||'__'));
+    // Procura par (mesma hora, turno oposto)
+    const par = a.turno
+      ? aulas.find(b =>
+          b.hora === a.hora &&
+          b.turno !== a.turno &&
+          (b.turno === 'A' || b.turno === 'B') &&
+          !vistas.has(b.hora + (b.turno||'__'))
+        )
+      : null;
+    if (par) vistas.add(par.hora + (par.turno||'__'));
+    grupos.push({ principal: a, par: par || null });
+  });
+
+  document.getElementById('horario-body').innerHTML = grupos.map(({ principal: a, par }) => {
+    const isAlmoco = a.tipo === 'almoco' || a.disciplina === 'Almoço';
+    if (isAlmoco) {
+      return `
+    <tr class="border-b border-orange-100 dark:border-orange-900/30 bg-orange-50/60 dark:bg-orange-900/10">
+      <td class="py-3 px-5 text-sm font-bold text-orange-500 whitespace-nowrap">${a.hora}</td>
+      <td class="py-3 px-5 text-xs font-bold text-orange-400 uppercase">${a.dia}</td>
+      <td colspan="3" class="py-3 px-5">
+        <span class="flex items-center gap-1.5 text-sm font-bold text-orange-500">
+          <span class="material-symbols-outlined text-base">restaurant</span>Intervalo de Almoço
+        </span>
+      </td>
+      <td class="py-3 px-5">
+        <span class="px-2.5 py-1 text-[10px] font-black rounded-full bg-orange-100 text-orange-500">ALMOÇO</span>
+      </td>
+    </tr>`;
+    }
+
+    // Linha com dois turnos paralelos
+    if (par) {
+      const [tA, tB] = a.turno === 'A' ? [a, par] : [par, a];
+      const estadoA  = calcularEstado(tA);
+      const estadoB  = calcularEstado(tB);
+      const ativo    = estadoA === 'A DECORRER' || estadoB === 'A DECORRER';
+      return `
+    <tr class="border-b border-slate-50 dark:border-slate-800 grupo-turnos ${ativo?'bg-primary/5':'hover:bg-slate-50 dark:hover:bg-slate-800/40'}" style="cursor:default">
+      <td class="py-3 px-5 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${a.hora}</td>
+      <td class="py-3 px-5 text-xs font-bold text-slate-400 uppercase">${a.dia}</td>
+      <td class="py-3 px-5" colspan="3">
+        <div class="flex flex-col gap-1.5">
+          <!-- Turno A — sempre visível -->
+          <div class="flex items-center gap-2">
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-primary/10 text-primary shrink-0">TA</span>
+            <span class="text-sm font-bold text-primary truncate">${tA.disciplina}</span>
+            ${tA.sala ? `<span class="text-xs text-slate-400 shrink-0">${tA.sala}</span>` : ''}
+            ${tA.professor ? `<span class="text-xs text-slate-400 hidden sm:inline shrink-0 truncate">· ${tA.professor}</span>` : ''}
+            <span class="ml-auto px-2 py-0.5 text-[9px] font-black rounded-full ${ESTADO_STYLE[estadoA]||ESTADO_STYLE['PRÓXIMA']} shrink-0">${estadoA}</span>
+          </div>
+          <!-- Turno B — aparece com animação ao hover -->
+          <div class="turno-b-row flex items-center gap-2 overflow-hidden"
+               style="max-height:0;opacity:0;transition:max-height .3s ease,opacity .3s ease">
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400 shrink-0">TB</span>
+            <span class="text-sm font-bold text-violet-600 dark:text-violet-400 truncate">${tB.disciplina}</span>
+            ${tB.sala ? `<span class="text-xs text-slate-400 shrink-0">${tB.sala}</span>` : ''}
+            ${tB.professor ? `<span class="text-xs text-slate-400 hidden sm:inline shrink-0 truncate">· ${tB.professor}</span>` : ''}
+            <span class="ml-auto px-2 py-0.5 text-[9px] font-black rounded-full ${ESTADO_STYLE[estadoB]||ESTADO_STYLE['PRÓXIMA']} shrink-0">${estadoB}</span>
+          </div>
+        </div>
+      </td>
+      <td class="py-3 px-5 text-xs text-slate-400 text-right whitespace-nowrap select-none">
+        <span class="inline-flex items-center gap-0.5 opacity-40">
+          <span class="material-symbols-outlined text-sm">unfold_more</span>
+        </span>
+      </td>
+    </tr>`;
+    }
+
+    // Linha simples (sem par)
+    const estado = calcularEstado(a);
+    const turnoBadge = a.turno
+      ? `<span class="ml-1.5 px-1.5 py-0.5 rounded text-[9px] font-black ${
+          a.turno === 'A'
+            ? 'bg-primary/10 text-primary'
+            : 'bg-violet-100 dark:bg-violet-900/30 text-violet-600 dark:text-violet-400'
+        }">T${a.turno}</span>`
+      : '';
+    return `
+    <tr class="border-b border-slate-50 dark:border-slate-800 transition-colors ${estado==='A DECORRER'?'bg-primary/5':'hover:bg-slate-50 dark:hover:bg-slate-800/40'}">
+      <td class="py-4 px-5 text-sm font-bold text-slate-900 dark:text-white whitespace-nowrap">${a.hora}</td>
+      <td class="py-4 px-5 text-xs font-bold text-slate-400 uppercase">${a.dia}</td>
+      <td class="py-4 px-5 text-sm font-bold text-primary">
+        <span class="flex items-center gap-0.5">${a.disciplina}${turnoBadge}</span>
+      </td>
+      <td class="py-4 px-5 text-sm text-slate-500 dark:text-slate-400">${a.sala}</td>
+      <td class="py-4 px-5 text-sm text-slate-500 dark:text-slate-400">${a.professor}</td>
+      <td class="py-4 px-5">
+        <span class="px-2.5 py-1 text-[10px] font-black rounded-full ${ESTADO_STYLE[estado]||ESTADO_STYLE['PRÓXIMA']}">${estado}</span>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Animação hover nas linhas com dois turnos
+  document.querySelectorAll('.grupo-turnos').forEach(tr => {
+    const rowB = tr.querySelector('.turno-b-row');
+    if (!rowB) return;
+    tr.addEventListener('mouseenter', () => {
+      rowB.style.maxHeight = '40px';
+      rowB.style.opacity   = '1';
+    });
+    tr.addEventListener('mouseleave', () => {
+      rowB.style.maxHeight = '0';
+      rowB.style.opacity   = '0';
+    });
+  });
+}
+
+// Mostra spinner enquanto carrega
+function horarioLoading() {
+  document.getElementById('horario-turma').textContent = 'A carregar...';
+  document.getElementById('horario-body').innerHTML =
+    `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">
+      <span class="material-symbols-outlined animate-spin mr-1 align-middle">refresh</span>A carregar...
+    </td></tr>`;
+}
+
+// Mostra erro quando não há horário para a turma
+function horarioVazio(msg) {
+  document.getElementById('horario-turma').textContent = msg;
+  document.getElementById('horario-body').innerHTML =
+    `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">${msg}</td></tr>`;
+}
+
+// Carrega um documento de horário do Firestore pelo ID da turma
+async function carregarHorarioTurma(turmaId) {
+  horarioLoading();
+  try {
+    const snap = await getDoc(doc(db, 'horario', turmaId));
+    if (!snap.exists()) {
+      horarioVazio(`Sem horário disponível para ${turmaId}.`);
+      AULAS_ACTIVAS = [];
+      TURMA_ACTIVA  = turmaId;
+      return;
+    }
+    const d = snap.data();
+    AULAS_ACTIVAS = d.aulas || [];
+    TURMA_ACTIVA  = d.turma || turmaId;
+    renderHorario();
+  } catch(err) {
+    console.error('Erro ao carregar horário:', err);
+    horarioVazio('Erro ao carregar o horário. Tente novamente.');
+  }
+}
+
+// ── ALUNO: lê a turma da colecção turmas, depois carrega o horário ──
+async function iniciarHorarioAluno() {
+  document.getElementById('horario-titulo').textContent = 'Os Meus Horários';
+
+  const turmaBruta = currentUser.turma || '';
+  if (!turmaBruta) {
+    horarioVazio('Sem turma associada à sua conta. Contacte o administrador.');
+    return;
+  }
+
+  // Normaliza "12ºA" → "12A" para encontrar o documento
+  const turmaId = turmaBruta.replace(/[ºª°\s]/g, '');
+
+  try {
+    // 1. Confirma que a turma existe na colecção turmas
+    const turmaSnap = await getDoc(doc(db, 'turmas', turmaId));
+    const nomeOficial = turmaSnap.exists()
+      ? (turmaSnap.data().nome || turmaBruta)
+      : turmaBruta;
+
+    // 2. Carrega o horário da colecção horario
+    const horarioSnap = await getDoc(doc(db, 'horario', turmaId));
+    if (!horarioSnap.exists()) {
+      horarioVazio(`Horário da turma ${nomeOficial} ainda não foi configurado.`);
+      TURMA_ACTIVA  = nomeOficial;
+      AULAS_ACTIVAS = [];
+      document.getElementById('horario-turma').textContent = nomeOficial;
+      return;
+    }
+
+    const d = horarioSnap.data();
+    AULAS_ACTIVAS = d.aulas || [];
+    TURMA_ACTIVA  = nomeOficial;
+    renderHorario();
+
+  } catch(err) {
+    console.error('Erro ao carregar horário do aluno:', err);
+    horarioVazio('Erro ao carregar o horário. Tente novamente.');
+  }
+}
+
+// ── ADMIN: lista turmas da colecção turmas, carrega horário ao escolher ──
+async function iniciarHorarioAdmin() {
+  document.getElementById('horario-titulo').textContent = 'Horários por Turma';
+  const selectorDiv = document.getElementById('admin-turma-selector');
+  const select      = document.getElementById('admin-turma-select');
+  selectorDiv.classList.remove('hidden');
+  selectorDiv.classList.add('flex');
+  horarioVazio('Escolha uma turma para ver o horário.');
+  select.innerHTML = '<option value="">A carregar...</option>';
+
+  // ── Tenta ler da colecção turmas (lista oficial) ──────────
+  try {
+    const turmasSnap = await getDocs(collection(db, 'turmas'));
+
+    if (!turmasSnap.empty) {
+      const turmas = [];
+      turmasSnap.forEach(d => turmas.push({ id: d.id, ...d.data() }));
+      turmas.sort((a, b) => {
+        const dif = parseInt(a.ano || '0') - parseInt(b.ano || '0');
+        return dif !== 0 ? dif : (a.letra || '').localeCompare(b.letra || '');
+      });
+      select.innerHTML = '<option value="">— Escolher turma —</option>' +
+        turmas.map(t =>
+          `<option value="${t.id}">${t.nome || t.id}${t.curso ? ' · ' + t.curso : ''}</option>`
+        ).join('');
+      return; // sucesso — termina aqui
+    }
+
+    // Colecção turmas existe mas está vazia — tenta fallback para horario
+    throw Object.assign(new Error('turmas_vazia'), { code: 'turmas_vazia' });
+
+  } catch(errTurmas) {
+    const isForbidden = errTurmas.code === 'permission-denied' ||
+                        (errTurmas.message || '').toLowerCase().includes('permission');
+    const isEmpty     = errTurmas.code === 'turmas_vazia';
+
+    // ── Fallback: tenta ler os IDs da colecção horario ────────
+    try {
+      const horarioSnap = await getDocs(collection(db, 'horario'));
+
+      if (!horarioSnap.empty) {
+        // Avisa que está a usar fallback, mas funciona
+        const turmas = [];
+        horarioSnap.forEach(d => turmas.push({ id: d.id, turma: d.data().turma || d.id }));
+        turmas.sort((a, b) => a.id.localeCompare(b.id));
+        select.innerHTML =
+          '<option value="">— Escolher turma (via horario) —</option>' +
+          turmas.map(t => `<option value="${t.id}">${t.turma}</option>`).join('');
+
+        horarioVazio(
+          isEmpty
+            ? 'Colecção "turmas" vazia. A usar horários directamente. Use o Setup de Horários para criar a colecção turmas.'
+            : 'Sem acesso à colecção "turmas". A mostrar turmas da colecção "horario".'
+        );
+        return;
+      }
+
+      // Ambas as colecções vazias ou inacessíveis
+      select.innerHTML = '<option value="">Sem turmas configuradas</option>';
+      horarioVazio('Nenhuma turma encontrada. Use o Setup de Horários para configurar.');
+
+    } catch(errHorario) {
+      // Erro de permissão confirmado — mostra diagnóstico claro
+      console.error('Erro turmas:', errTurmas);
+      console.error('Erro horario:', errHorario);
+
+      const msgPermissao = isForbidden
+        ? 'Sem permissão para ler o Firestore. Verifique as regras de segurança.'
+        : 'Erro de ligação ao Firestore. Verifique a consola (F12) para mais detalhes.';
+
+      select.innerHTML = `<option value="">${msgPermissao}</option>`;
+      horarioVazio(`
+        <div class="flex flex-col items-center gap-3 py-4">
+          <span class="material-symbols-outlined text-4xl text-amber-400">lock</span>
+          <p class="text-sm font-bold text-slate-700 dark:text-white">${msgPermissao}</p>
+          <p class="text-xs text-slate-400 max-w-sm text-center">
+            ${isForbidden
+              ? 'No Firebase Console → Firestore → Rules, certifique-se de que <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">turmas</code> e <code class="bg-slate-100 dark:bg-slate-800 px-1 rounded">horario</code> permitem leitura a utilizadores autenticados.'
+              : 'Verifique a ligação à internet e que o projecto Firebase está activo.'
+            }
+          </p>
+          <button onclick="iniciarHorarioAdmin()"
+            class="mt-1 h-8 px-4 rounded-lg bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 transition-colors flex items-center gap-1">
+            <span class="material-symbols-outlined text-sm">refresh</span>Tentar novamente
+          </button>
+        </div>
+      `);
+    }
+  }
+}
+
+window.mudarTurmaAdmin = async function(turmaId) {
+  if (!turmaId) { horarioVazio('Escolha uma turma para ver o horário.'); return; }
+  await carregarHorarioTurma(turmaId);
+};
+
+// ── PROFESSOR: filtra aulas onde professorUid == uid do utilizador ──
+//   Fallback: se professorUid não existir nas aulas, compara por nome
+async function iniciarHorarioProf() {
+  document.getElementById('horario-titulo').textContent = 'As Minhas Turmas';
+  const selectorDiv = document.getElementById('prof-turma-selector');
+  const select      = document.getElementById('prof-turma-select');
+  horarioLoading();
+
+  try {
+    const horarioSnap = await getDocs(collection(db, 'horario'));
+    const uid         = currentUser.uid  || '';
+    const nomeProf    = (currentUser.name || '').toLowerCase().trim();
+    const turmasProf  = [];
+
+    horarioSnap.forEach(docSnap => {
+      const d     = docSnap.data();
+      const aulas = d.aulas || [];
+
+      // Filtra aulas que pertencem a este professor
+      // Prioridade: campo professorUid; fallback: campo professor (nome)
+      const aulasDoProf = aulas.filter(a => {
+        if (uid && a.professorUid) return a.professorUid === uid;
+        // fallback por nome
+        const nomeAula = (a.professor || '').toLowerCase()
+          .replace(/^prof\.?\s*/i, '').trim();
+        const nomeConta = nomeProf.replace(/^prof\.?\s*/i, '').trim();
+        return nomeAula && nomeConta && (
+          nomeAula.includes(nomeConta) || nomeConta.includes(nomeAula)
+        );
+      });
+
+      if (aulasDoProf.length) {
+        turmasProf.push({
+          id:    docSnap.id,
+          turma: d.turma || docSnap.id,
+          aulas  // guarda todas as aulas (renderHorario filtra por dia)
+        });
+      }
+    });
+
+    if (!turmasProf.length) {
+      horarioVazio('Não foram encontradas turmas associadas à sua conta.');
+      return;
+    }
+
+    // Preenche selector com as turmas do professor
+    select.innerHTML = turmasProf.map(t =>
+      `<option value="${t.id}">${t.turma}</option>`
+    ).join('');
+    selectorDiv.classList.remove('hidden');
+    selectorDiv.classList.add('flex');
+
+    // Carrega a primeira turma automaticamente
+    await carregarHorarioTurma(turmasProf[0].id);
+
+  } catch(err) {
+    console.error('Erro ao carregar turmas do professor:', err);
+    horarioVazio('Erro ao carregar os horários. Tente novamente.');
+  }
+}
+
+window.mudarTurmaProf = async function(turmaId) {
+  if (!turmaId) return;
+  await carregarHorarioTurma(turmaId);
+};
+
+// ── INIT: decide qual fluxo usar pelo role ───────────────────
+async function iniciarHorario() {
+  const role = currentUser.role;
+  if      (role === 'student') await iniciarHorarioAluno();
+  else if (role === 'admin')   await iniciarHorarioAdmin();
+  else if (role === 'teacher') await iniciarHorarioProf();
+  else horarioVazio('Role não reconhecido.');
+}
+
+window.filtrarDia = function(dia) {
+  diaFiltro = dia;
+  renderHorario();
+};
+
+window.descarregarHorario = function() {
+  if (!AULAS_ACTIVAS.length) { showToast('Sem horário para descarregar.', 'error'); return; }
+  const rows = [["Dia","Hora","Disciplina","Sala","Professor","Estado"]];
+  AULAS_ACTIVAS.forEach(a => rows.push([a.dia,a.hora,a.disciplina,a.sala,a.professor,a.estado]));
+  const url = URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv;charset=utf-8;'}));
+  Object.assign(document.createElement('a'),{href:url,download:`horario-${TURMA_ACTIVA||'desmc'}.csv`}).click();
+  URL.revokeObjectURL(url);
+  showToast('Horário descarregado!', 'download');
+};
+
+// ─────────────────────────────────────────────────────────────
+//  DARK MODE — por utilizador (chave única por uid)
+// ─────────────────────────────────────────────────────────────
+const root = document.documentElement;
+const _darkUid = JSON.parse(sessionStorage.getItem('castilho_user') || '{}').uid || 'guest';
+if (localStorage.getItem('dark_' + _darkUid) === '1') root.classList.add('dark');
+
+// ─────────────────────────────────────────────────────────────
+//  SIDEBAR MOBILE
+// ─────────────────────────────────────────────────────────────
+document.getElementById('sidebar-toggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('hidden');
+});
+
+// ─────────────────────────────────────────────────────────────
+//  LOGOUT
+// ─────────────────────────────────────────────────────────────
+window.logout = () => {
+  // Limpar sessão
+  sessionStorage.clear();
+  localStorage.removeItem('auth_token');
+  
+  // Substituir histórico para impedir voltar atrás sem autenticação
+  history.replaceState({ isAuthenticated: false }, '', 'login.html');
+  
+  // Redirecionar para login
+  window.location.href = 'login.html';
+};
+
+// Impedir acesso às páginas autenticadas usando botão voltar do navegador
+window.addEventListener('popstate', (e) => {
+  const isAuthenticated = sessionStorage.getItem('castilho_user');
+  
+  if (!isAuthenticated && !window.location.href.includes('login.html') && !window.location.href.includes('register.html')) {
+    window.location.href = 'login.html';
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+//  TOGGLE SIDEBAR MOBILE
+// ─────────────────────────────────────────────────────────────
+window.toggleSidebar = function() {
+  const sidebar = document.querySelector('aside');
+  const overlay = document.querySelector('[data-sidebar-overlay]');
+  sidebar.classList.toggle('sidebar-open');
+  overlay.classList.toggle('overlay-open');
+};
+
+// Fechar sidebar ao clicar num link
+document.querySelectorAll('aside a').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth < 1024) {
+      document.querySelector('aside').classList.remove('sidebar-open');
+      document.querySelector('[data-sidebar-overlay]').classList.remove('overlay-open');
+    }
+  });
+});
+
+// Fechar sidebar ao redimensionar para desktop
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1024) {
+    const sidebar = document.querySelector('aside');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar) sidebar.classList.remove('sidebar-open');
+    if (overlay) overlay.classList.remove('overlay-open');
+  }
+});
+
+// Fechar sidebar com ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && window.innerWidth < 1024) {
+    const sidebar = document.querySelector('aside');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar && sidebar.classList.contains('sidebar-open')) {
+      sidebar.classList.remove('sidebar-open');
+      overlay.classList.remove('overlay-open');
+    }
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────────────────────
+window.showToast = function(msg, icon = 'check_circle') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent  = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.remove('opacity-0','translate-y-4','pointer-events-none');
+  t.classList.add('opacity-100','translate-y-0');
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => {
+    t.classList.add('opacity-0','translate-y-4','pointer-events-none');
+    t.classList.remove('opacity-100','translate-y-0');
+  }, 3500);
+};
+
+// ─────────────────────────────────────────────────────────────
+//  MODAL HORÁRIO — novo sistema por dia
+// ─────────────────────────────────────────────────────────────
+const DIAS_MH  = ['Segunda','Terça','Quarta','Quinta','Sexta'];
+const DIAS_MH_LABEL = { Segunda:'Segunda-feira', Terça:'Terça-feira', Quarta:'Quarta-feira', Quinta:'Quinta-feira', Sexta:'Sexta-feira' };
+
+const SLOTS_MH = [
+  { v:'08:30 – 09:20', l:'1º Tempo  · 08:30 – 09:20' },
+  { v:'09:30 – 10:20', l:'2º Tempo  · 09:30 – 10:20' },
+  { v:'10:35 – 11:25', l:'3º Tempo  · 10:35 – 11:25' },
+  { v:'11:35 – 12:25', l:'4º Tempo  · 11:35 – 12:25' },
+  { v:'12:35 – 13:25', l:'5º Tempo  · 12:35 – 13:25' },
+  { v:'13:35 – 14:25', l:'6º Tempo  · 13:35 – 14:25' },
+  { v:'14:35 – 15:25', l:'7º Tempo  · 14:35 – 15:25' },
+  { v:'15:35 – 16:25', l:'8º Tempo  · 15:35 – 16:25' },
+  { v:'16:35 – 17:25', l:'9º Tempo  · 16:35 – 17:25' },
+  { v:'12:25 – 13:35', l:'🍽 Almoço A · 12:25 – 13:35' },
+  { v:'13:25 – 14:35', l:'🍽 Almoço B · 13:25 – 14:35' },
+];
+
+let mhAulaCount  = 0;
+let mhDiaActivo  = 'Segunda';
+let mhModo       = 'criar';   // 'criar' | 'editar'
+let mhAulasCache = {};        // { Segunda: [...], Terça: [...], ... } — estado em memória
+
+// ── dropdown do botão Horário ──────────────────────────────
+window.toggleDropdownHorario = function(e) {
+  e.stopPropagation();
+  document.getElementById('dropdown-horario').classList.toggle('hidden');
+};
+window.fecharDropdownHorario = function() {
+  document.getElementById('dropdown-horario').classList.add('hidden');
+};
+document.addEventListener('click', () => fecharDropdownHorario());
+
+// ── abrir modal ────────────────────────────────────────────
+window.abrirModalHorario = async function(modo = 'criar') {
+  mhModo      = modo;
+  mhAulaCount = 0;
+  mhAulasCache = {};
+  mhDiaActivo  = 'Segunda';
+
+  document.getElementById('mh-titulo').textContent = modo === 'criar' ? 'Criar Horário' : 'Editar Horário';
+  document.getElementById('mh-sub').textContent    = 'Seleccione a turma e o dia da semana.';
+  document.getElementById('mh-aulas-container').innerHTML = '';
+
+  const ov  = document.getElementById('modal-horario-overlay');
+  const box = document.getElementById('modal-horario-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  setTimeout(() => box.classList.remove('opacity-0','scale-95'), 10);
+
+  await mhCarregarTurmasModal();
+
+  // Pré-selecciona turma activa na página
+  const turmaExterna = document.getElementById('admin-turma-select')?.value;
+  if (turmaExterna) {
+    const sel = document.getElementById('mh-turma-select');
+    sel.value = turmaExterna;
+    if (sel.value) await mhTurmaAlterada();
+  }
+};
+
+window.fecharModalHorario = function() {
+  const box = document.getElementById('modal-horario-box');
+  box.classList.add('opacity-0','scale-95');
+  setTimeout(() => document.getElementById('modal-horario-overlay').classList.add('opacity-0','pointer-events-none'), 200);
+};
+
+document.getElementById('modal-horario-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-horario-overlay')) fecharModalHorario();
+});
+
+// ── carregar turmas no selector ────────────────────────────
+async function mhCarregarTurmasModal() {
+  const sel = document.getElementById('mh-turma-select');
+  try {
+    const snap = await getDocs(collection(db, 'turmas'));
+    const lista = [];
+    snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+    lista.sort((a,b) => {
+      const dif = parseInt(a.ano||0) - parseInt(b.ano||0);
+      return dif !== 0 ? dif : (a.letra||'').localeCompare(b.letra||'');
+    });
+    sel.innerHTML = '<option value="">— Escolher turma —</option>' +
+      lista.map(t => `<option value="${t.id}" data-nome="${t.nome||t.id}">${t.nome||t.id}${t.curso?' · '+t.curso:''}</option>`).join('');
+    if (!lista.length)
+      sel.innerHTML = '<option value="">Sem turmas — crie primeiro no botão "Turmas"</option>';
+  } catch(e) {
+    sel.innerHTML = `<option value="">Erro: ${e.message}</option>`;
+  }
+}
+
+// ── ao mudar turma: carrega horário existente para o cache ──
+window.mhTurmaAlterada = async function() {
+  const sel     = document.getElementById('mh-turma-select');
+  const turmaId = sel.value;
+  if (!turmaId) { document.getElementById('mh-aulas-container').innerHTML = ''; return; }
+
+  const nome = sel.selectedOptions[0]?.dataset.nome || turmaId;
+  document.getElementById('mh-sub').textContent = `Turma ${nome} — edite cada dia e guarde.`;
+
+  // Carrega horário existente do Firebase para o cache em memória
+  mhAulasCache = { Segunda:[], Terça:[], Quarta:[], Quinta:[], Sexta:[] };
+  try {
+    const snap = await getDoc(doc(db, 'horario', turmaId));
+    if (snap.exists()) {
+      const aulas = snap.data().aulas || [];
+      aulas.forEach(a => {
+        if (mhAulasCache[a.dia]) mhAulasCache[a.dia].push(a);
+      });
+    }
+  } catch(e) { /* horário ainda não existe — cache fica vazio */ }
+
+  // Activa a aba do dia actual e renderiza
+  mhMudarDia(mhDiaActivo);
+};
+
+// ── mudar aba de dia ───────────────────────────────────────
+window.mhMudarDia = function(dia) {
+  mhDiaActivo = dia;
+
+  // Actualiza tabs
+  document.querySelectorAll('.mh-dia-tab').forEach(b => {
+    const on = b.dataset.mhdia === dia;
+    b.className = `mh-dia-tab flex-1 py-2 rounded-lg text-xs font-bold transition-all ${
+      on ? 'bg-white dark:bg-slate-700 text-primary shadow-sm' : 'text-slate-500 hover:text-slate-700'
+    }`;
+  });
+
+  document.getElementById('mh-dia-label').textContent = DIAS_MH_LABEL[dia] || dia;
+
+  // Renderiza as aulas do cache para este dia
+  mhRenderDia(dia);
+};
+
+// ── renderizar aulas de um dia a partir do cache ───────────
+function mhRenderDia(dia) {
+  const container = document.getElementById('mh-aulas-container');
+  mhAulaCount = 0;
+  container.innerHTML = '';
+  const aulas = mhAulasCache[dia] || [];
+
+  if (!aulas.length) {
+    // Modo criar: adiciona 1 entrada vazia; modo editar: avisa que está vazio
+    if (mhModo === 'criar') {
+      mhAdicionarAula({ dia });
+    } else {
+      container.innerHTML = `
+        <div class="flex flex-col items-center gap-3 py-10 text-slate-400">
+          <span class="material-symbols-outlined text-4xl">event_busy</span>
+          <p class="text-sm">Sem aulas para ${DIAS_MH_LABEL[dia]}.</p>
+          <button onclick="mhAdicionarAula()" class="h-8 px-4 rounded-lg bg-primary/10 text-primary text-xs font-bold hover:bg-primary/20 transition-colors">
+            + Adicionar aula
+          </button>
+        </div>`;
+    }
+    return;
+  }
+  aulas.forEach(a => mhAdicionarAulaForm(a));
+  // Botões de paralela actualizados depois de todos os cards estarem no DOM
+  setTimeout(mhActualizarBotoesParalela, 0);
+}
+
+// ── horas em uso — com lógica de turno ────────────────────
+// Retorna Map: hora → Set de turnos usados nessa hora
+function mhHorasEmUsoMap(excluirId = null) {
+  const mapa = new Map(); // hora → Set{turno||''}
+  document.querySelectorAll('[id^="mh-aula-"]').forEach(card => {
+    const n = card.id.replace('mh-aula-','');
+    if (String(n) === String(excluirId)) return;
+    const sel   = document.getElementById(`mh-${n}-hora`);
+    const turno = document.getElementById(`mh-${n}-turno`)?.value || '';
+    if (!sel?.value) return;
+    if (!mapa.has(sel.value)) mapa.set(sel.value, new Set());
+    mapa.get(sel.value).add(turno);
+  });
+  return mapa;
+}
+
+// Compat: retorna Set simples de horas bloqueadas para o card em causa
+// Uma hora está bloqueada se:
+//   - não tem turno (ou o card em causa não tem turno) E já está em uso
+//   - tem turno E o mesmo turno já está nessa hora
+function mhHorasEmUso(excluirId = null) {
+  const mapa   = mhHorasEmUsoMap(excluirId);
+  const turnoCard = document.getElementById(`mh-${excluirId}-turno`)?.value || '';
+  const bloqueadas = new Set();
+  mapa.forEach((turnos, hora) => {
+    if (!turnoCard) {
+      // sem turno → bloqueia qualquer hora já em uso
+      bloqueadas.add(hora);
+    } else {
+      // com turno → bloqueia só se o mesmo turno já está nessa hora
+      if (turnos.has(turnoCard) || turnos.has('')) bloqueadas.add(hora);
+    }
+  });
+  return bloqueadas;
+}
+
+// ── próximo slot livre após o último usado ─────────────────
+function mhProximoSlotLivre(turnoNovo = '') {
+  const mapa = mhHorasEmUsoMap();
+  if (!mapa.size) return SLOTS_MH[0].v;
+
+  const isSlotAlmoco = v => v.startsWith('12:25') || v.startsWith('13:25');
+
+  // Índice do último slot de AULA (não almoço) em uso
+  let maxIdx = -1;
+  mapa.forEach((_, hora) => {
+    if (isSlotAlmoco(hora)) return; // ignora almoços ao calcular maxIdx
+    const idx = SLOTS_MH.findIndex(s => s.v === hora);
+    if (idx > maxIdx) maxIdx = idx;
+  });
+
+  // Se não há nenhuma aula normal ainda, começa do 1º tempo
+  if (maxIdx === -1) return SLOTS_MH[0].v;
+
+  const jaTemAlmoco = [...mapa.keys()].some(isSlotAlmoco);
+
+  // Percorre os slots de aula normais (índices 0-8) a partir do seguinte
+  for (let i = maxIdx + 1; i < SLOTS_MH.length; i++) {
+    const slot = SLOTS_MH[i];
+
+    // Slots de almoço tratados à parte — nunca são sugeridos automaticamente
+    // como próxima aula; o admin insere-os manualmente
+    if (isSlotAlmoco(slot.v)) continue;
+
+    if (!turnoNovo) {
+      if (!mapa.has(slot.v)) return slot.v;
+    } else {
+      const turnos = mapa.get(slot.v);
+      if (!turnos || (!turnos.has(turnoNovo) && !turnos.has(''))) return slot.v;
+    }
+  }
+
+  // Nenhum slot de aula disponível — não reporta "cheio" por causa de almoços
+  // Verifica se ainda há slots livres fora dos almoços
+  const todosAulaOcupados = SLOTS_MH.slice(0, 9).every(s => {
+    if (!turnoNovo) return mapa.has(s.v);
+    const t = mapa.get(s.v);
+    return t && (t.has(turnoNovo) || t.has(''));
+  });
+  return todosAulaOcupados ? null : SLOTS_MH.find(s => !isSlotAlmoco(s.v) && !mapa.has(s.v))?.v || null;
+}
+
+// ── gerar opções do select ─────────────────────────────────
+function mhGerarHoraOpts(horaActual, idProprioCard = null) {
+  const mapa     = mhHorasEmUsoMap(idProprioCard);
+  const turnoCard = document.getElementById(`mh-${idProprioCard}-turno`)?.value || '';
+
+  return SLOTS_MH.map(s => {
+    const turnos = mapa.get(s.v);
+    let bloqueada = false;
+    if (turnos) {
+      if (!turnoCard) {
+        bloqueada = true; // sem turno → qualquer hora usada está bloqueada
+      } else {
+        bloqueada = turnos.has(turnoCard) || turnos.has('');
+      }
+    }
+    const estaUsada  = bloqueada && s.v !== horaActual;
+    const isSelected = s.v === horaActual;
+    return `<option value="${s.v}" ${isSelected?'selected':''} ${estaUsada?'disabled':''}>${s.l}${estaUsada?' ✗':''}</option>`;
+  }).join('');
+}
+
+// ── actualizar todos os selects quando algo muda ──────────
+function mhRefrescarTodosSelects() {
+  document.querySelectorAll('[id^="mh-aula-"]').forEach(card => {
+    const n   = card.id.replace('mh-aula-','');
+    const sel = document.getElementById(`mh-${n}-hora`);
+    if (!sel) return;
+    sel.innerHTML = mhGerarHoraOpts(sel.value, n);
+  });
+}
+
+// ── adicionar formulário de aula ao container ──────────────
+function mhAdicionarAulaForm(d = {}, forcaHora = null) {
+  mhAulaCount++;
+  const id         = mhAulaCount;
+  const horaActual = forcaHora || d.hora || SLOTS_MH[0].v;
+  const isAlmoco   = horaActual.startsWith('12:25') || horaActual.startsWith('13:25');
+  const horaOpts   = mhGerarHoraOpts(horaActual, id);
+
+  const card = document.createElement('div');
+  card.id        = `mh-aula-${id}`;
+  card.className = `rounded-xl p-4 flex flex-col gap-3 border transition-colors ${
+    isAlmoco ? 'bg-orange-50 dark:bg-orange-900/10 border-orange-200 dark:border-orange-800'
+             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+  }`;
+  card.innerHTML = `
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-bold ${isAlmoco?'text-orange-500':'text-primary'} uppercase tracking-widest" id="mh-${id}-label">
+        ${isAlmoco ? '🍽 Almoço' : `Aula ${id}`}
+      </span>
+      <button onclick="mhRemoverAulaComRefresh(${id})" class="h-7 w-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-100 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined text-base">delete</span>
+      </button>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="col-span-2 flex flex-col gap-1">
+        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Hora</label>
+        <select id="mh-${id}-hora" onchange="mhValidarHoraDuplicada(${id})"
+          class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary outline-none">${horaOpts}</select>
+      </div>
+      <div id="mh-${id}-campos-aula" class="${isAlmoco?'hidden':''} contents">
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Disciplina</label>
+          <input id="mh-${id}-disciplina" type="text" value="${d.disciplina||''}" placeholder="ex: Matemática A"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Sala</label>
+          <input id="mh-${id}-sala" type="text" value="${d.sala||''}" placeholder="ex: Sala 14"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Professor</label>
+          <input id="mh-${id}-professor" type="text" value="${d.professor||''}" placeholder="ex: Prof. Silva"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">UID Professor <span class="font-normal opacity-50">(opcional)</span></label>
+          <input id="mh-${id}-uid" type="text" value="${d.professorUid||''}" placeholder="Firebase UID"
+            class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:ring-2 focus:ring-primary outline-none font-mono text-xs"/>
+        </div>
+        <!-- Turno — opcional -->
+        <div class="col-span-2 flex flex-col gap-1.5">
+          <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            Turno <span class="font-normal opacity-50 normal-case">(opcional)</span>
+          </label>
+          <div class="flex gap-2" id="mh-${id}-turno-wrap">
+            <button type="button" onclick="mhSelTurno(${id}, '')"
+              data-turno=""
+              class="mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all
+                     ${!d.turno ? 'bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-500'
+                                : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100'}">
+              Sem turno
+            </button>
+            <button type="button" onclick="mhSelTurno(${id}, 'A')"
+              data-turno="A"
+              class="mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all
+                     ${d.turno==='A' ? 'bg-primary text-white border-primary'
+                                     : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-primary/10 hover:text-primary hover:border-primary/40'}">
+              Turno A
+            </button>
+            <button type="button" onclick="mhSelTurno(${id}, 'B')"
+              data-turno="B"
+              class="mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all
+                     ${d.turno==='B' ? 'bg-violet-500 text-white border-violet-500'
+                                     : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-violet-50 hover:text-violet-600 hover:border-violet-300'}">
+              Turno B
+            </button>
+          </div>
+          <input type="hidden" id="mh-${id}-turno" value="${d.turno||''}"/>
+        </div>
+        <!-- Botão aula paralela (turno oposto na mesma hora) -->
+        <div id="mh-${id}-paralela-wrap" class="col-span-2 hidden">
+          <button type="button"
+            class="w-full h-8 rounded-lg border-2 border-dashed border-slate-300 dark:border-slate-600 text-slate-400 text-xs font-bold hover:border-primary/50 hover:text-primary transition-colors flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-sm">add</span>
+            <span></span>
+          </button>
+        </div>
+      </div>
+      <div id="mh-${id}-campos-almoco" class="${isAlmoco?'contents':'hidden'}">
+        <div class="col-span-2 flex items-center gap-2 px-3 py-2.5 rounded-lg bg-orange-100 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300 text-xs font-bold">
+          <span class="material-symbols-outlined text-base">restaurant</span>
+          Intervalo de almoço
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('mh-aulas-container').appendChild(card);
+
+  // Actualiza selects e botões de aula paralela
+  mhRefrescarTodosSelects();
+  mhActualizarBotoesParalela();
+}
+
+window.mhAdicionarAula = function(d = {}) {
+  const container = document.getElementById('mh-aulas-container');
+  const vazio = container.querySelector('.material-symbols-outlined.text-4xl');
+  if (vazio) container.innerHTML = '';
+
+  const turnoNovo  = d.turno || '';
+  const proximoSlot = d.hora ? null : mhProximoSlotLivre(turnoNovo);
+  if (!proximoSlot && !d.hora) {
+    showToast('Todos os tempos já estão preenchidos para este dia.', 'error');
+    return;
+  }
+  mhAdicionarAulaForm({ dia: mhDiaActivo, ...d }, d.hora ? null : proximoSlot);
+};
+
+// ── remover e refrescar todos os selects ──────────────────
+window.mhRemoverAulaComRefresh = function(id) {
+  document.getElementById(`mh-aula-${id}`)?.remove();
+  // Quando remove um card com turno, pode libertar botão paralela no par
+  mhRefrescarTodosSelects();
+  mhActualizarBotoesParalela();
+};
+
+window.mhRemoverAula = window.mhRemoverAulaComRefresh;
+
+// ── seleccionar turno — actualiza selects e botões paralela ─
+window.mhSelTurno = function(id, turno) {
+  document.getElementById(`mh-${id}-turno`).value = turno;
+  const wrap = document.getElementById(`mh-${id}-turno-wrap`);
+  if (wrap) {
+    wrap.querySelectorAll('.mh-turno-btn').forEach(btn => {
+      const bt = btn.dataset.turno;
+      if (bt === turno) {
+        if (turno === 'A')  btn.className = 'mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all bg-primary text-white border-primary';
+        else if (turno === 'B') btn.className = 'mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all bg-violet-500 text-white border-violet-500';
+        else btn.className = 'mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all bg-slate-200 dark:bg-slate-600 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-500';
+      } else {
+        btn.className = 'mh-turno-btn flex-1 py-1.5 rounded-lg border text-xs font-bold transition-all bg-white dark:bg-slate-800 text-slate-400 border-slate-200 dark:border-slate-700 hover:bg-slate-100';
+      }
+    });
+  }
+  mhRefrescarTodosSelects();
+  mhActualizarBotoesParalela();
+};
+
+// ── botão "+ Aula paralela" — aparece quando há turno e não há par ─
+function mhActualizarBotoesParalela() {
+  document.querySelectorAll('[id^="mh-aula-"]').forEach(card => {
+    const n     = card.id.replace('mh-aula-','');
+    const turno = document.getElementById(`mh-${n}-turno`)?.value || '';
+    const hora  = document.getElementById(`mh-${n}-hora`)?.value  || '';
+    const btnWrap = document.getElementById(`mh-${n}-paralela-wrap`);
+    if (!btnWrap) return;
+
+    // Só mostra se tem turno A ou B
+    if (!turno || !hora) { btnWrap.classList.add('hidden'); return; }
+
+    // Verifica se já existe o turno oposto nesta hora
+    const turnoOposto = turno === 'A' ? 'B' : 'A';
+    const mapa = mhHorasEmUsoMap(n);
+    const turnos = mapa.get(hora);
+    const jaTemPar = turnos && turnos.has(turnoOposto);
+
+    if (jaTemPar) {
+      btnWrap.classList.add('hidden');
+    } else {
+      btnWrap.classList.remove('hidden');
+      const btn = btnWrap.querySelector('button');
+      if (btn) {
+        btn.textContent = `+ Turno ${turnoOposto} (${hora})`;
+        btn.onclick = () => mhAdicionarAula({ hora, turno: turnoOposto });
+      }
+    }
+  });
+}
+
+// ── validar ao mudar hora manualmente ─────────────────────
+window.mhValidarHoraDuplicada = function(id) {
+  const sel   = document.getElementById(`mh-${id}-hora`);
+  const hora  = sel?.value;
+  const turno = document.getElementById(`mh-${id}-turno`)?.value || '';
+  if (!hora) return;
+
+  const mapa   = mhHorasEmUsoMap(id);
+  const turnos = mapa.get(hora);
+  let bloqueada = false;
+  if (turnos) {
+    bloqueada = !turno
+      ? true                                      // sem turno → hora ocupada
+      : turnos.has(turno) || turnos.has('');      // com turno → mesmo turno ou sem turno
+  }
+
+  if (bloqueada) {
+    showToast('Este horário já está atribuído a uma aula com este turno.', 'error');
+    const mapa2 = mhHorasEmUsoMap(id);
+    const livre = SLOTS_MH.find(s => {
+      const t = mapa2.get(s.v);
+      if (!turno) return !t;
+      return !t || (!t.has(turno) && !t.has(''));
+    });
+    if (sel && livre) sel.value = livre.v;
+    mhRefrescarTodosSelects();
+    mhActualizarBotoesParalela();
+    return;
+  }
+
+  mhActualizarTipoAula(id);
+  mhRefrescarTodosSelects();
+  mhActualizarBotoesParalela();
+};
+
+window.mhActualizarTipoAula = function(id) {
+  const hora     = document.getElementById(`mh-${id}-hora`)?.value || '';
+  const isAlmoco = hora.startsWith('12:25') || hora.startsWith('13:25');
+  const card     = document.getElementById(`mh-aula-${id}`);
+  const label    = document.getElementById(`mh-${id}-label`);
+  if (!card) return;
+  card.className = `rounded-xl p-4 flex flex-col gap-3 border transition-colors ${
+    isAlmoco ? 'bg-orange-50 dark:bg-orange-900/10 border-orange-200 dark:border-orange-800'
+             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+  }`;
+  if (label) { label.textContent = isAlmoco ? '🍽 Almoço' : `Aula ${id}`; label.className = `text-xs font-bold ${isAlmoco?'text-orange-500':'text-primary'} uppercase tracking-widest`; }
+  document.getElementById(`mh-${id}-campos-aula`).className   = isAlmoco ? 'hidden' : 'contents';
+  document.getElementById(`mh-${id}-campos-almoco`).className = isAlmoco ? 'contents' : 'hidden';
+  mhActualizarBotoesParalela();
+};
+
+// ── recolher aulas do formulário para o dia activo ─────────
+function mhRecolherAulasDoDia() {
+  const aulas = [];
+  document.querySelectorAll('[id^="mh-aula-"]').forEach(card => {
+    const n    = card.id.replace('mh-aula-','');
+    const hora = document.getElementById(`mh-${n}-hora`)?.value || '';
+    if (!hora) return;
+    const isAlmoco = hora.startsWith('12:25') || hora.startsWith('13:25');
+    if (isAlmoco) { aulas.push({ dia: mhDiaActivo, hora, disciplina:'Almoço', sala:'', professor:'', tipo:'almoco' }); return; }
+    const disc = document.getElementById(`mh-${n}-disciplina`)?.value.trim();
+    if (!disc) return;
+    const a = { dia: mhDiaActivo, hora, disciplina: disc,
+      sala:      document.getElementById(`mh-${n}-sala`)?.value.trim()      || '',
+      professor: document.getElementById(`mh-${n}-professor`)?.value.trim() || '',
+    };
+    const uid    = document.getElementById(`mh-${n}-uid`)?.value.trim();
+    const turno  = document.getElementById(`mh-${n}-turno`)?.value || '';
+    if (uid)   a.professorUid = uid;
+    if (turno) a.turno = turno;
+    aulas.push(a);
+  });
+  return aulas;
+}
+
+// ── guardar o dia activo no Firebase (e actualizar cache) ──
+window.mhGuardarDia = async function() {
+  const sel     = document.getElementById('mh-turma-select');
+  const turmaId = sel.value;
+  const nome    = sel.selectedOptions[0]?.dataset.nome || turmaId;
+  if (!turmaId) { showToast('Escolha uma turma primeiro.', 'error'); return; }
+
+  const icon = document.getElementById('mh-btn-icon');
+  const txt  = document.getElementById('mh-btn-txt');
+  icon.textContent = 'refresh'; icon.classList.add('animate-spin'); txt.textContent = 'A guardar...';
+
+  try {
+    // Actualiza o cache com as aulas do formulário actual
+    mhAulasCache[mhDiaActivo] = mhRecolherAulasDoDia();
+
+    // Junta todas as aulas de todos os dias e ordena
+    const ordemDia = { Segunda:0, Terça:1, Quarta:2, Quinta:3, Sexta:4 };
+    const todasAulas = DIAS_MH.flatMap(d => mhAulasCache[d] || []);
+    todasAulas.sort((a,b) => {
+      const d = (ordemDia[a.dia]??9) - (ordemDia[b.dia]??9);
+      return d !== 0 ? d : a.hora.localeCompare(b.hora);
+    });
+
+    await setDoc(doc(db, 'horario', turmaId), {
+      turma: nome, aulas: todasAulas,
+      updatedAt: serverTimestamp(),
+      updatedBy: currentUser.name || currentUser.email || 'admin',
+    });
+
+    // Actualiza a tabela da página se for a turma visível
+    const selPag = document.getElementById('admin-turma-select');
+    if (selPag) {
+      selPag.value  = turmaId;
+      AULAS_ACTIVAS = todasAulas;
+      TURMA_ACTIVA  = nome;
+      renderHorario();
+    }
+
+    showToast(`${DIAS_MH_LABEL[mhDiaActivo]} de ${nome} guardada!`, 'check_circle');
+  } catch(e) {
+    showToast('Erro ao guardar: ' + e.message, 'error');
+  } finally {
+    icon.classList.remove('animate-spin'); icon.textContent = 'save'; txt.textContent = 'Guardar dia';
+  }
+};
+
+// ── limpar só o dia activo ────────────────────────────────
+window.mhApagarDia = async function() {
+  const sel     = document.getElementById('mh-turma-select');
+  const turmaId = sel.value;
+  const nome    = sel.selectedOptions[0]?.dataset.nome || turmaId;
+  if (!turmaId) { showToast('Escolha uma turma primeiro.', 'error'); return; }
+  if (!confirm(`Limpar todas as aulas de ${DIAS_MH_LABEL[mhDiaActivo]} da turma ${nome}?`)) return;
+
+  mhAulasCache[mhDiaActivo] = [];
+
+  const ordemDia   = { Segunda:0, Terça:1, Quarta:2, Quinta:3, Sexta:4 };
+  const todasAulas = DIAS_MH.flatMap(d => mhAulasCache[d] || []);
+  todasAulas.sort((a,b) => (ordemDia[a.dia]??9)-(ordemDia[b.dia]??9) || a.hora.localeCompare(b.hora));
+
+  try {
+    await setDoc(doc(db, 'horario', turmaId), {
+      turma: nome, aulas: todasAulas,
+      updatedAt: serverTimestamp(), updatedBy: currentUser.name || currentUser.email || 'admin',
+    });
+    mhRenderDia(mhDiaActivo);
+    if (document.getElementById('admin-turma-select')?.value === turmaId) {
+      AULAS_ACTIVAS = todasAulas; TURMA_ACTIVA = nome; renderHorario();
+    }
+    showToast(`${DIAS_MH_LABEL[mhDiaActivo]} limpa.`, 'check_circle');
+  } catch(e) { showToast('Erro: ' + e.message, 'error'); }
+};
+
+// ── helper de recarregar selector (usado pelo modal turmas) ─
+
+// ─────────────────────────────────────────────────────────────
+//  HELPER — recarrega o selector da página principal
+// ─────────────────────────────────────────────────────────────
+async function recarregarSelectorTurmas() {
+  const sel = document.getElementById('admin-turma-select');
+  if (!sel) return;
+  try {
+    const snap = await getDocs(collection(db, 'turmas'));
+    const lista = [];
+    snap.forEach(d => lista.push({ id: d.id, ...d.data() }));
+    lista.sort((a,b) => {
+      const dif = parseInt(a.ano||0) - parseInt(b.ano||0);
+      return dif !== 0 ? dif : (a.letra||'').localeCompare(b.letra||'');
+    });
+    const prev = sel.value;
+    sel.innerHTML = '<option value="">— Escolher turma —</option>' +
+      lista.map(t => `<option value="${t.id}">${t.nome||t.id}${t.curso?' · '+t.curso:''}</option>`).join('');
+    if (prev) sel.value = prev;
+  } catch(e) { /* fallback já existe */ }
+}
+
+// ═════════════════════════════════════════════════════════════
+//  MODAL — GERIR TURMAS
+// ═════════════════════════════════════════════════════════════
+let mtEditId = null; // se não null, está em modo edição
+
+window.abrirModalTurmas = async function() {
+  mtEditId = null;
+  document.getElementById('mt-id').value    = '';
+  document.getElementById('mt-id').disabled = false;
+  document.getElementById('mt-nome').value  = '';
+  document.getElementById('mt-ano').value   = '';
+  document.getElementById('mt-curso').value = '';
+  document.getElementById('mt-btn-txt').textContent  = 'Adicionar Turma';
+  document.getElementById('mt-btn-icon').textContent = 'add';
+
+  // Preencher select de letras A–Z via JS (não pode ser feito em HTML estático)
+  const selLetra = document.getElementById('mt-letra');
+  if (selLetra.options.length <= 1) {
+    for (let i = 0; i < 26; i++)
+      selLetra.add(new Option(String.fromCharCode(65 + i)));
+  }
+  selLetra.value = '';
+
+  const ov  = document.getElementById('modal-turmas-overlay');
+  const box = document.getElementById('modal-turmas-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  setTimeout(() => box.classList.remove('opacity-0','scale-95'), 10);
+
+  await mtCarregarLista();
+};
+
+window.fecharModalTurmas = function() {
+  const ov  = document.getElementById('modal-turmas-overlay');
+  const box = document.getElementById('modal-turmas-box');
+  box.classList.add('opacity-0','scale-95');
+  setTimeout(() => ov.classList.add('opacity-0','pointer-events-none'), 200);
+};
+
+document.getElementById('modal-turmas-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-turmas-overlay')) fecharModalTurmas();
+});
+
+// Event listener para fechar o modal de detalhe do evento ao clicar no overlay
+document.getElementById('modal-detalhe-overlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal-detalhe-overlay')) fecharModalDetalhe();
+});
+
+// Auto-fill nome quando escreve o ID
+function mtAutoFill() {
+  const id = document.getElementById('mt-id').value;
+  const m  = id.match(/^(\d+)([A-Z])$/);
+  if (m) {
+    if (!document.getElementById('mt-nome').value)
+      document.getElementById('mt-nome').value = `${m[1]}º${m[2]}`;
+    document.getElementById('mt-ano').value   = m[1];
+    document.getElementById('mt-letra').value = m[2];
+  }
+}
+
+async function mtCarregarLista() {
+  const lista = document.getElementById('mt-lista');
+  lista.innerHTML = `<p class="text-xs text-slate-400 flex items-center gap-1">
+    <span class="material-symbols-outlined text-sm animate-spin">refresh</span>A carregar...</p>`;
+  try {
+    const snap = await getDocs(collection(db, 'turmas'));
+    if (snap.empty) {
+      lista.innerHTML = `<p class="text-xs text-slate-400 italic">Nenhuma turma criada ainda.</p>`;
+      return;
+    }
+    const turmas = [];
+    snap.forEach(d => turmas.push({ id: d.id, ...d.data() }));
+    turmas.sort((a,b) => {
+      const dif = parseInt(a.ano||0) - parseInt(b.ano||0);
+      return dif !== 0 ? dif : (a.letra||'').localeCompare(b.letra||'');
+    });
+    lista.innerHTML = turmas.map(t => `
+      <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <div>
+          <span class="text-sm font-bold text-slate-900 dark:text-white">${t.nome||t.id}</span>
+          ${t.curso ? `<span class="ml-2 text-xs text-slate-400">${t.curso}</span>` : ''}
+          <span class="ml-2 text-[10px] text-slate-300 font-mono">${t.id}</span>
+        </div>
+        <div class="flex gap-1.5">
+          <button onclick="mtEditar('${t.id}')"
+            class="h-7 w-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-primary/10 hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-base">edit</span>
+          </button>
+          <button onclick="mtApagar('${t.id}','${t.nome||t.id}')"
+            class="h-7 w-7 flex items-center justify-center rounded-lg text-slate-400 hover:bg-red-100 hover:text-red-500 transition-colors">
+            <span class="material-symbols-outlined text-base">delete</span>
+          </button>
+        </div>
+      </div>`).join('');
+  } catch(e) {
+    lista.innerHTML = `<p class="text-xs text-red-400">Erro ao carregar turmas: ${e.message}</p>`;
+  }
+}
+
+window.mtEditar = async function(id) {
+  try {
+    const snap = await getDoc(doc(db, 'turmas', id));
+    if (!snap.exists()) return;
+    const d = snap.data();
+    mtEditId = id;
+    document.getElementById('mt-id').value    = id;
+    document.getElementById('mt-id').disabled = true;
+    document.getElementById('mt-nome').value  = d.nome  || '';
+    document.getElementById('mt-ano').value   = d.ano   || '';
+    document.getElementById('mt-letra').value = d.letra || '';
+    document.getElementById('mt-curso').value = d.curso || '';
+    document.getElementById('mt-btn-txt').textContent  = 'Guardar Alterações';
+    document.getElementById('mt-btn-icon').textContent = 'save';
+    document.getElementById('mt-id').scrollIntoView({ behavior:'smooth', block:'center' });
+  } catch(e) { showToast('Erro ao carregar turma.', 'error'); }
+};
+
+window.mtApagar = async function(id, nome) {
+  if (!confirm(`Apagar a turma "${nome}" (${id})?\nEsta acção não apaga o horário associado.`)) return;
+  try {
+    const { deleteDoc } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    await deleteDoc(doc(db, 'turmas', id));
+    showToast(`Turma ${nome} apagada.`, 'check_circle');
+    await mtCarregarLista();
+    await recarregarSelectorTurmas();
+  } catch(e) { showToast('Erro ao apagar: ' + e.message, 'error'); }
+};
+
+window.mtGuardarTurma = async function() {
+  const id    = mtEditId || document.getElementById('mt-id').value.trim().toUpperCase();
+  const nome  = document.getElementById('mt-nome').value.trim();
+  const ano   = document.getElementById('mt-ano').value;
+  const letra = document.getElementById('mt-letra').value;
+  const curso = document.getElementById('mt-curso').value.trim();
+
+  if (!id)   { showToast('Preencha o ID da turma.', 'error'); return; }
+  if (!nome) { showToast('Preencha o nome da turma.', 'error'); return; }
+
+  const icon = document.getElementById('mt-btn-icon');
+  const txt  = document.getElementById('mt-btn-txt');
+  icon.textContent = 'refresh'; icon.classList.add('animate-spin');
+  txt.textContent  = 'A guardar...';
+
+  try {
+    await setDoc(doc(db, 'turmas', id), {
+      id, nome, ano, letra,
+      ...(curso && { curso }),
+      anoLetivo: '2025/2026',
+      updatedAt: serverTimestamp(),
+    }, { merge: true });
+
+    showToast(`Turma ${nome} guardada!`, 'check_circle');
+
+    // Reset form
+    mtEditId = null;
+    document.getElementById('mt-id').disabled = false;
+    document.getElementById('mt-id').value    = '';
+    document.getElementById('mt-nome').value  = '';
+    document.getElementById('mt-ano').value   = '';
+    document.getElementById('mt-letra').value = '';
+    document.getElementById('mt-curso').value = '';
+    txt.textContent  = 'Adicionar Turma';
+    icon.textContent = 'add';
+
+    await mtCarregarLista();
+    await recarregarSelectorTurmas();
+  } catch(e) {
+    showToast('Erro ao guardar: ' + e.message, 'error');
+  } finally {
+    icon.classList.remove('animate-spin');
+  }
+};
+
+
+// ═════════════════════════════════════════════════════════════
+//  EVENTOS — helpers
+// ═════════════════════════════════════════════════════════════
+let EVENTOS_CACHE   = [];
+let EVENTO_EDIT_ID  = null;
+let catFiltroActual = 'todos';
+
+const CAT_COR = {
+  'Académico': { text:'text-primary',    bg:'bg-primary/10',  badge:'bg-primary text-white' },
+  'Desporto':  { text:'text-orange-500', bg:'bg-orange-100',  badge:'bg-orange-500 text-white' },
+  'Cultura':   { text:'text-blue-500',   bg:'bg-blue-100',    badge:'bg-blue-500 text-white' },
+  'Outro':     { text:'text-slate-500',  bg:'bg-slate-100',   badge:'bg-slate-500 text-white' },
+};
+
+const CAT_PLACEHOLDER = {
+  'Académico': { classe: 'placeholder-academico', icon: 'school' },
+  'Desporto':  { classe: 'placeholder-desporto',  icon: 'sports_soccer' },
+  'Cultura':   { classe: 'placeholder-cultura',   icon: 'theaters' },
+  'Outro':     { classe: 'placeholder-outro',     icon: 'event' },
+};
+
+function gerarPlaceholderEvento(categoria) {
+  const config = CAT_PLACEHOLDER[categoria] || CAT_PLACEHOLDER['Outro'];
+  return `<div class="evento-placeholder ${config.classe}"><span class="material-symbols-outlined text-6xl icon">${config.icon}</span></div>`;
+}
+
+function gerarPlaceholderEventoPequeno(categoria) {
+  const config = CAT_PLACEHOLDER[categoria] || CAT_PLACEHOLDER['Outro'];
+  const colorMap = {
+    'placeholder-academico': 'bg-primary/10',
+    'placeholder-desporto': 'bg-orange-100 dark:bg-orange-900/20',
+    'placeholder-cultura': 'bg-blue-100 dark:bg-blue-900/20',
+    'placeholder-outro': 'bg-slate-100 dark:bg-slate-800',
+  };
+  return `<div class="w-16 h-16 rounded-xl ${colorMap[config.classe]} flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-slate-400 text-xl">${config.icon}</span></div>`;
+}
+
+function calcularEstadoEvento(ev) {
+  const agora = Date.now();
+  const ini   = ev.inicio?.toMillis ? ev.inicio.toMillis() : (ev.inicio || 0);
+  let   fim   = ev.fim?.toMillis    ? ev.fim.toMillis()    : (ev.fim   || 0);
+
+  if (!ini) return { label:'Sem data',  cls:'bg-slate-100 text-slate-500' };
+  if (agora < ini) return { label:'Em breve',  cls:'bg-blue-100 text-blue-600' };
+
+  // Sem hora de fim definida → assume duração de 4 horas após o início
+  if (!fim) fim = ini + 4 * 60 * 60 * 1000;
+
+  if (agora <= fim) return { label:'A decorrer', cls:'bg-green-500 text-white' };
+  return              { label:'Concluído',  cls:'bg-slate-200 text-slate-500' };
+}
+
+function formatarDataEvento(ts) {
+  if (!ts) return '—';
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleDateString('pt-PT', { day:'2-digit', month:'short', year:'numeric' });
+}
+function formatarHoraEvento(ts) {
+  if (!ts) return '—';
+  const d = ts?.toDate ? ts.toDate() : new Date(ts);
+  return d.toLocaleTimeString('pt-PT', { hour:'2-digit', minute:'2-digit' });
+}
+function dtLocalToTimestamp(val) {
+  if (!val) return null;
+  return Timestamp.fromDate(new Date(val));
+}
+function timestampToDtLocal(ts) {
+  if (!ts) return '';
+  const d   = ts?.toDate ? ts.toDate() : new Date(ts);
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function renderCardEvento(ev) {
+  const cor    = CAT_COR[ev.categoria] || CAT_COR['Outro'];
+  const estado = calcularEstadoEvento(ev);
+  const img    = ev.fotoUrl
+    ? `<img src="${ev.fotoUrl}" alt="${ev.titulo}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"/>`
+    : gerarPlaceholderEvento(ev.categoria);
+  return `
+  <div class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden hover:border-primary/40 hover:shadow-md transition-all"
+       onclick="abrirDetalheEvento('${ev.id}')">
+    <div class="relative aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
+      ${img}
+      <span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] font-black ${estado.cls}">${estado.label}</span>
+    </div>
+    <div class="p-4">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold ${cor.text} uppercase tracking-wider">${ev.categoria||'Outro'}</span>
+        <span class="text-xs text-slate-400 flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm">calendar_today</span>${formatarDataEvento(ev.inicio)}
+        </span>
+      </div>
+      <h4 class="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors mb-1 line-clamp-1">${ev.titulo}</h4>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 line-clamp-2">${ev.descricao||''}</p>
+      ${currentUser?.role !== 'admin' ? `
+      <button onclick="event.stopPropagation(); ${ev._inscrito ? `confirmarCancelamento('${ev.id}')` : `inscreverEvento('${ev.id}')`}" id="btn-insc-${ev.id}"
+        class="h-8 px-4 rounded-lg ${ev._inscrito ? 'bg-green-100 text-green-600 hover:bg-red-50 hover:text-red-500' : cor.bg+' '+cor.text+' hover:opacity-80'} text-xs font-bold transition-colors">
+        ${ev._inscrito ? 'Inscrito ✓' : 'Inscrever-me'}
+      </button>` : ''}
+    </div>
+  </div>`;
+}
+
+function renderItemPainel(ev) {
+  const cor    = CAT_COR[ev.categoria] || CAT_COR['Outro'];
+  const estado = calcularEstadoEvento(ev);
+  const img    = ev.fotoUrl
+    ? `<img src="${ev.fotoUrl}" class="w-16 h-16 rounded-xl object-cover shrink-0"/>`
+    : gerarPlaceholderEventoPequeno(ev.categoria);
+  return `
+  <div class="flex gap-3 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 cursor-pointer hover:border-primary/40 transition-all"
+       onclick="abrirDetalheEvento('${ev.id}')">
+    ${img}
+    <div class="flex-1 min-w-0">
+      <div class="flex items-center gap-1.5 mb-0.5">
+        <span class="text-[10px] font-bold ${cor.text} uppercase">${ev.categoria||'Outro'}</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${estado.cls}">${estado.label}</span>
+      </div>
+      <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${ev.titulo}</p>
+      <p class="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+        <span class="material-symbols-outlined text-xs">calendar_today</span>${formatarDataEvento(ev.inicio)}
+        <span class="material-symbols-outlined text-xs ml-1">location_on</span>${ev.local||'—'}
+      </p>
+    </div>
+  </div>`;
+}
+
+async function carregarEventos() {
+  try {
+    const snap = await getDocs(query(collection(db,'eventos'), orderBy('inicio','desc')));
+    EVENTOS_CACHE = [];
+    const uid = currentUser?.uid;
+    let inscritos = new Set();
+    if (uid) {
+      const iSnap = await getDocs(query(collection(db,'inscricoes'), where('uid','==',uid)));
+      iSnap.forEach(d => inscritos.add(d.data().eventoId));
+    }
+    snap.forEach(d => EVENTOS_CACHE.push({ id: d.id, ...d.data(), _inscrito: inscritos.has(d.id) }));
+    renderEventosGrid();
+  } catch(e) {
+    document.getElementById('eventos-grid').innerHTML =
+      `<div class="md:col-span-3 py-8 text-center text-slate-400 text-sm">Erro ao carregar eventos: ${e.message}</div>`;
+  }
+}
+
+function renderEventosGrid() {
+  const grid = document.getElementById('eventos-grid');
+  const recentes = EVENTOS_CACHE.slice(0,3);
+  if (!recentes.length) {
+    grid.innerHTML = `<div class="md:col-span-3 py-10 text-center text-slate-400 text-sm">Sem eventos publicados.</div>`;
+    return;
+  }
+  grid.innerHTML = recentes.map(renderCardEvento).join('');
+}
+
+window.abrirPainelEventos = function() {
+  document.getElementById('painel-eventos-overlay').classList.remove('opacity-0','pointer-events-none');
+  document.getElementById('painel-eventos').classList.remove('translate-x-full');
+  renderPainelEventos();
+};
+window.fecharPainelEventos = function() {
+  document.getElementById('painel-eventos-overlay').classList.add('opacity-0','pointer-events-none');
+  document.getElementById('painel-eventos').classList.add('translate-x-full');
+};
+function renderPainelEventos(cat = catFiltroActual) {
+  const lista = EVENTOS_CACHE.filter(ev => cat === 'todos' || ev.categoria === cat);
+  document.getElementById('painel-contagem').textContent = `${lista.length} evento${lista.length!==1?'s':''}`;
+  document.getElementById('painel-eventos-lista').innerHTML =
+    lista.length ? lista.map(renderItemPainel).join('') :
+    `<p class="text-center text-slate-400 text-sm py-8">Sem eventos nesta categoria.</p>`;
+}
+window.filtrarEventosPainel = function(cat) {
+  catFiltroActual = cat;
+  document.querySelectorAll('.ev-cat-btn').forEach(b => {
+    const on = b.dataset.cat === cat;
+    b.className = `ev-cat-btn px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+      on ? 'bg-primary text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:bg-primary/10 hover:text-primary'
+    }`;
+  });
+  renderPainelEventos(cat);
+};
+
+window.abrirDetalheEvento = function(id) {
+  clearAllModalTimeouts(); // Limpa todos os timers anteriores — CRÍTICO para evitar race conditions
+  
+  const ev = EVENTOS_CACHE.find(e => e.id === id);
+  if (!ev) return;
+  
+  const cor    = CAT_COR[ev.categoria] || CAT_COR['Outro'];
+  const estado = calcularEstadoEvento(ev);
+  const imgWrap = document.getElementById('detalhe-img-wrap');
+  
+  if (ev.fotoUrl) {
+    document.getElementById('detalhe-img').src = ev.fotoUrl;
+    document.getElementById('detalhe-img').style.display = '';
+    document.getElementById('detalhe-estado-badge').textContent = estado.label;
+    document.getElementById('detalhe-estado-badge').className = `absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-black ${estado.cls}`;
+    imgWrap.classList.remove('hidden');
+  } else {
+    // Sem foto: mostra placeholder animado
+    document.getElementById('detalhe-img').style.display = 'none';
+    imgWrap.innerHTML = `
+      ${gerarPlaceholderEvento(ev.categoria)}
+      <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+      <span class="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-black ${estado.cls}">${estado.label}</span>
+    `;
+    imgWrap.classList.remove('hidden');
+  }
+
+  document.getElementById('detalhe-cat').textContent          = ev.categoria || 'Outro';
+  document.getElementById('detalhe-cat').className            = `text-xs font-bold uppercase tracking-wider ${cor.text}`;
+  document.getElementById('detalhe-estado-inline').textContent = estado.label;
+  document.getElementById('detalhe-estado-inline').className  = `px-2 py-0.5 rounded-full text-[10px] font-black ${estado.cls}`;
+  document.getElementById('detalhe-titulo').textContent       = ev.titulo;
+  document.getElementById('detalhe-descricao').textContent    = ev.descricao || '';
+  document.getElementById('detalhe-data').textContent         = formatarDataEvento(ev.inicio);
+  document.getElementById('detalhe-hora').textContent         = `${formatarHoraEvento(ev.inicio)}${ev.fim?' → '+formatarHoraEvento(ev.fim):''}`;
+  const lw = document.getElementById('detalhe-local-wrap');
+  ev.local ? (document.getElementById('detalhe-local').textContent = ev.local, lw.classList.remove('hidden')) : lw.classList.add('hidden');
+  const vw = document.getElementById('detalhe-vagas-wrap');
+  ev.vagas > 0 ? (document.getElementById('detalhe-vagas').textContent = `${ev.vagas} vagas`, vw.classList.remove('hidden')) : vw.classList.add('hidden');
+
+  document.getElementById('detalhe-inscricao-wrap').innerHTML = currentUser?.role === 'admin'
+    ? '' // admin não se inscreve
+    : ev._inscrito
+      ? `<button onclick="confirmarCancelamento('${ev.id}')" id="detalhe-btn-insc-${ev.id}"
+          class="w-full h-11 rounded-xl font-bold text-sm transition-all bg-green-100 text-green-600 hover:bg-red-50 hover:text-red-500 hover:border hover:border-red-200 flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">check_circle</span>
+          Inscrito — clique para cancelar inscrição
+        </button>`
+      : `<button onclick="inscreverEvento('${ev.id}'); fecharModalDetalhe()" id="detalhe-btn-insc-${ev.id}"
+          class="w-full h-11 rounded-xl font-bold text-sm transition-all bg-primary text-white hover:brightness-110 shadow-lg shadow-primary/20">
+          Inscrever-me neste evento
+        </button>`;
+
+  const aw = document.getElementById('detalhe-admin-wrap');
+  if (currentUser?.role === 'admin') {
+    aw.classList.remove('hidden');
+    document.getElementById('detalhe-btn-editar').onclick = () => { fecharModalDetalhe(); abrirModalEvento(ev.id); };
+    document.getElementById('detalhe-btn-info').onclick = () => { abrirModalInfo(ev.id); };
+  } else aw.classList.add('hidden');
+
+  const ov = document.getElementById('modal-detalhe-overlay');
+  const box = document.getElementById('modal-detalhe-box');
+  
+  // Reset completo das classes para garantir que o modal abre
+  ov.classList.remove('opacity-0', 'pointer-events-none');
+  box.classList.remove('opacity-0', 'scale-95');
+  
+  // Força reflow para garantir que as classes foram aplicadas
+  void ov.offsetHeight;
+  
+  // Agora anima a entrada
+  clearTimeout(_timeoutDetalhe);
+  _timeoutDetalhe = setTimeout(() => {
+    box.classList.remove('opacity-0', 'scale-95');
+  }, 10);
+};
+
+window.fecharModalDetalhe = function() {
+  const box = document.getElementById('modal-detalhe-box');
+  const ov = document.getElementById('modal-detalhe-overlay');
+  box.classList.add('opacity-0','scale-95');
+  clearTimeout(_timeoutDetalhe);
+  _timeoutDetalhe = setTimeout(() => ov.classList.add('opacity-0','pointer-events-none'), 200);
+};
+
+// ═════════════════════════════════════════════════════════════
+//  TIMERS GLOBAIS PARA EVITAR CONDIÇÕES DE CORRIDA NOS MODAIS
+// ═════════════════════════════════════════════════════════════
+let _timeoutDetalhe = null;
+let _timeoutInfo    = null;
+let _timeoutEvento  = null;
+let _timeoutCancelar = null;
+
+function clearAllModalTimeouts() {
+  clearTimeout(_timeoutDetalhe);
+  clearTimeout(_timeoutInfo);
+  clearTimeout(_timeoutEvento);
+  clearTimeout(_timeoutCancelar);
+}
+
+// ═════════════════════════════════════════════════════════════
+//  MODAL INFO — LISTAR INSCRIÇÕES DO EVENTO
+// ═════════════════════════════════════════════════════════════
+window.abrirModalInfo = async function(eventoId) {
+  const ev = EVENTOS_CACHE.find(e => e.id === eventoId);
+  if (!ev) return;
+
+  // Preenche títulos
+  document.getElementById('info-titulo').textContent = ev.titulo || 'Inscrições do Evento';
+  document.getElementById('info-data').textContent = `${formatarDataEvento(ev.inicio)} · ${formatarHoraEvento(ev.inicio)}`;
+
+  // Mostra overlay
+  const ov = document.getElementById('modal-info-overlay');
+  const box = document.getElementById('modal-info-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  clearTimeout(_timeoutInfo);
+  _timeoutInfo = setTimeout(() => box.classList.remove('opacity-0','scale-95'), 10);
+
+  // Carrega inscrições
+  await carregarInscricoes(eventoId);
+};
+
+window.fecharModalInfo = function() {
+  const box = document.getElementById('modal-info-box');
+  box.classList.add('opacity-0','scale-95');
+  clearTimeout(_timeoutInfo);
+  _timeoutInfo = setTimeout(() => document.getElementById('modal-info-overlay').classList.add('opacity-0','pointer-events-none'), 200);
+};
+
+async function carregarInscricoes(eventoId) {
+  const container = document.getElementById('info-inscricoes');
+  try {
+    // Busca todas as inscrições deste evento
+    const iSnap = await getDocs(query(collection(db, 'inscricoes'), where('eventoId', '==', eventoId)));
+    const inscricoes = [];
+    
+    iSnap.forEach(doc => {
+      inscricoes.push({ id: doc.id, ...doc.data() });
+    });
+
+    if (!inscricoes.length) {
+      container.innerHTML = `<div class="py-8 text-center text-slate-400 text-sm">Nenhuma inscrição encontrada.</div>`;
+      return;
+    }
+
+    // Agrupa por role e ordena por nome
+    const alunos = inscricoes.filter(i => {
+      // Assumir que é aluno se tem turma
+      return i.turma && i.turma.length > 0;
+    }).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+    
+    const professores = inscricoes.filter(i => {
+      return !i.turma || i.turma.length === 0;
+    }).sort((a, b) => (a.nome || '').localeCompare(b.nome || ''));
+
+    let html = '';
+
+    // Seção Alunos
+    if (alunos.length > 0) {
+      html += `<div class="mb-4">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">Alunos (${alunos.length})</h3>
+        <div class="flex flex-col gap-2">`;
+      
+      alunos.forEach(a => {
+        const iniciais = (a.nome || '?').split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+        html += `<div class="flex items-center gap-3 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+          <div class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-black text-xs text-slate-600 dark:text-slate-300 shrink-0">${iniciais}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${a.nome || 'Sem nome'}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${a.turma || '—'}</p>
+          </div>
+        </div>`;
+      });
+      
+      html += `</div></div>`;
+    }
+
+    // Seção Professores
+    if (professores.length > 0) {
+      html += `<div class="mb-4">
+        <h3 class="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">Professores (${professores.length})</h3>
+        <div class="flex flex-col gap-2">`;
+      
+      professores.forEach(p => {
+        const iniciais = (p.nome || '?').split(' ').slice(0, 2).map(pp => pp[0]).join('').toUpperCase();
+        html += `<div class="flex items-center gap-3 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg">
+          <div class="w-8 h-8 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center font-black text-xs text-amber-600 dark:text-amber-400 shrink-0">${iniciais}</div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate">${p.nome || 'Sem nome'}</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Professor</p>
+          </div>
+        </div>`;
+      });
+      
+      html += `</div></div>`;
+    }
+
+    container.innerHTML = html;
+  } catch(e) {
+    console.error('Erro ao carregar inscrições:', e);
+    container.innerHTML = `<div class="py-8 text-center text-red-400 text-sm">Erro ao carregar inscrições: ${e.message}</div>`;
+  }
+}
+
+window.abrirModalEvento = async function(editId = null) {
+  clearAllModalTimeouts(); // Limpa todos os timers anteriores
+  EVENTO_EDIT_ID = editId;
+  ['ev-titulo','ev-descricao','ev-local','ev-inicio','ev-fim','ev-foto-url'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('ev-categoria').value = 'Académico';
+  document.getElementById('ev-vagas').value = '0';
+  // Reset preview
+  document.getElementById('ev-foto-preview').src = '';
+  document.getElementById('ev-foto-preview-wrap').classList.add('hidden');
+
+  if (editId) {
+    document.getElementById('modal-evento-titulo').textContent = 'Editar Evento';
+    document.getElementById('btn-apagar-evento').classList.remove('hidden');
+    const ev = EVENTOS_CACHE.find(e => e.id === editId);
+    if (ev) {
+      document.getElementById('ev-titulo').value    = ev.titulo    || '';
+      document.getElementById('ev-descricao').value = ev.descricao || '';
+      document.getElementById('ev-categoria').value = ev.categoria || 'Académico';
+      document.getElementById('ev-local').value     = ev.local     || '';
+      document.getElementById('ev-inicio').value    = timestampToDtLocal(ev.inicio);
+      document.getElementById('ev-fim').value       = timestampToDtLocal(ev.fim);
+      document.getElementById('ev-vagas').value     = ev.vagas || 0;
+      if (ev.fotoUrl) {
+        document.getElementById('ev-foto-url').value = ev.fotoUrl;
+        document.getElementById('ev-foto-preview').src = ev.fotoUrl;
+        document.getElementById('ev-foto-preview-wrap').classList.remove('hidden');
+      }
+    }
+  } else {
+    document.getElementById('modal-evento-titulo').textContent = 'Novo Evento';
+    document.getElementById('btn-apagar-evento').classList.add('hidden');
+  }
+  const ov = document.getElementById('modal-evento-overlay');
+  const box = document.getElementById('modal-evento-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  clearTimeout(_timeoutEvento);
+  _timeoutEvento = setTimeout(() => box.classList.remove('opacity-0','scale-95'), 10);
+};
+window.fecharModalEvento = function() {
+  const box = document.getElementById('modal-evento-box');
+  box.classList.add('opacity-0','scale-95');
+  clearTimeout(_timeoutEvento);
+  _timeoutEvento = setTimeout(() => document.getElementById('modal-evento-overlay').classList.add('opacity-0','pointer-events-none'), 200);
+};
+window.evUrlFoto = function(url) {
+  const wrap = document.getElementById('ev-foto-preview-wrap');
+  if (url) {
+    document.getElementById('ev-foto-preview').src = url;
+    wrap.classList.remove('hidden');
+  } else {
+    wrap.classList.add('hidden');
+    document.getElementById('ev-foto-preview').src = '';
+  }
+};
+window.evLimparFoto = function() {
+  document.getElementById('ev-foto-url').value = '';
+  document.getElementById('ev-foto-preview').src = '';
+  document.getElementById('ev-foto-preview-wrap').classList.add('hidden');
+};
+
+window.guardarEvento = async function() {
+  const titulo    = document.getElementById('ev-titulo').value.trim();
+  const inicioVal = document.getElementById('ev-inicio').value;
+  if (!titulo)    { showToast('Preencha o título.', 'error'); return; }
+  if (!inicioVal) { showToast('Preencha a data de início.', 'error'); return; }
+  const icon = document.getElementById('ev-btn-icon');
+  const txt  = document.getElementById('ev-btn-txt');
+  icon.textContent = 'refresh'; icon.classList.add('animate-spin'); txt.textContent = 'A guardar...';
+  try {
+    const fotoUrl = document.getElementById('ev-foto-url').value.trim() || null;
+    const dados = {
+      titulo, descricao: document.getElementById('ev-descricao').value.trim(),
+      categoria: document.getElementById('ev-categoria').value,
+      local:     document.getElementById('ev-local').value.trim(),
+      inicio:    dtLocalToTimestamp(inicioVal),
+      fim:       dtLocalToTimestamp(document.getElementById('ev-fim').value) || null,
+      vagas:     parseInt(document.getElementById('ev-vagas').value) || 0,
+      fotoUrl:   fotoUrl || null,
+      updatedAt: serverTimestamp(), criadoPor: currentUser.name || currentUser.email,
+    };
+    if (EVENTO_EDIT_ID) {
+      await setDoc(doc(db,'eventos', EVENTO_EDIT_ID), dados, { merge: true });
+      showToast('Evento actualizado!', 'check_circle');
+    } else {
+      dados.criadoAt = serverTimestamp();
+      await addDoc(collection(db,'eventos'), dados);
+      showToast('Evento criado!', 'check_circle');
+    }
+    fecharModalEvento(); await carregarEventos();
+  } catch(e) { showToast('Erro ao guardar: ' + e.message, 'error'); }
+  finally { icon.classList.remove('animate-spin'); icon.textContent = 'save'; txt.textContent = 'Guardar Evento'; }
+};
+
+window.apagarEvento = async function() {
+  if (!EVENTO_EDIT_ID) return;
+  const ev = EVENTOS_CACHE.find(e => e.id === EVENTO_EDIT_ID);
+  if (!confirm(`Apagar "${ev?.titulo}"? Esta acção não pode ser desfeita.`)) return;
+  try {
+    const eventoId = EVENTO_EDIT_ID;
+    await deleteDoc(doc(db,'eventos', eventoId));
+    // Apaga as notificações deste evento para todos os utilizadores
+    await apagarNotificacoesPorEvento(eventoId);
+    showToast('Evento apagado.', 'check_circle');
+    fecharModalEvento(); await carregarEventos();
+  } catch(e) { showToast('Erro: ' + e.message, 'error'); }
+};
+
+// ═════════════════════════════════════════════════════════════
+//  CANCELAR INSCRIÇÃO
+// ═════════════════════════════════════════════════════════════
+let _cancelarEventoId = null;
+
+window.confirmarCancelamento = function(eventoId) {
+  clearAllModalTimeouts(); // Limpa todos os timers anteriores
+  const ev = EVENTOS_CACHE.find(e => e.id === eventoId);
+  if (!ev) return;
+  _cancelarEventoId = eventoId;
+  document.getElementById('cancelar-evento-nome').textContent = ev.titulo;
+  const ov  = document.getElementById('modal-cancelar-overlay');
+  const box = document.getElementById('modal-cancelar-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  clearTimeout(_timeoutCancelar);
+  _timeoutCancelar = setTimeout(() => box.classList.remove('opacity-0','scale-95'), 10);
+};
+
+window.fecharModalCancelar = function() {
+  const box = document.getElementById('modal-cancelar-box');
+  box.classList.add('opacity-0','scale-95');
+  clearTimeout(_timeoutCancelar);
+  _timeoutCancelar = setTimeout(() => document.getElementById('modal-cancelar-overlay').classList.add('opacity-0','pointer-events-none'), 200);
+  _cancelarEventoId = null;
+};
+
+window.cancelarInscricao = async function() {
+  if (!_cancelarEventoId) return;
+  const eventoId = _cancelarEventoId;
+  const ev  = EVENTOS_CACHE.find(e => e.id === eventoId);
+  const uid = currentUser?.uid;
+  const icon = document.getElementById('cancelar-btn-icon');
+  const txt  = document.getElementById('cancelar-btn-txt');
+  icon.textContent = 'refresh'; icon.classList.add('animate-spin'); txt.textContent = 'A cancelar...';
+
+  try {
+    await deleteDoc(doc(db, 'inscricoes', `${uid}_${eventoId}`));
+
+    // Actualiza cache local
+    if (ev) ev._inscrito = false;
+
+    // Actualiza botões no grid e painel
+    document.querySelectorAll(`#btn-insc-${eventoId}`).forEach(b => {
+      const cor = CAT_COR[ev?.categoria] || CAT_COR['Outro'];
+      b.textContent = 'Inscrever-me';
+      b.className   = `h-8 px-4 rounded-lg ${cor.bg} ${cor.text} text-xs font-bold hover:opacity-80 transition-colors`;
+      b.onclick = (e) => { e.stopPropagation(); inscreverEvento(eventoId); };
+    });
+
+    showToast(`Inscrição em "${ev?.titulo}" cancelada.`, 'check_circle');
+    fecharModalCancelar();
+
+    // Se o modal detalhe está aberto neste evento, actualiza o botão
+    const detalheBtnId = `detalhe-btn-insc-${eventoId}`;
+    const detalheBtn = document.getElementById(detalheBtnId);
+    if (detalheBtn) {
+      detalheBtn.outerHTML = `<button onclick="inscreverEvento('${eventoId}'); fecharModalDetalhe()" id="${detalheBtnId}"
+        class="w-full h-11 rounded-xl font-bold text-sm transition-all bg-primary text-white hover:brightness-110 shadow-lg shadow-primary/20">
+        Inscrever-me neste evento
+      </button>`;
+    }
+  } catch(e) {
+    showToast('Erro ao cancelar: ' + e.message, 'error');
+  } finally {
+    icon.classList.remove('animate-spin'); icon.textContent = 'event_busy';
+    txt.textContent = 'Cancelar inscrição';
+  }
+};
+
+window.inscreverEvento = async function(eventoId) {
+  const ev = EVENTOS_CACHE.find(e => e.id === eventoId);
+  if (!ev || ev._inscrito) return;
+  const uid = currentUser?.uid;
+  if (!uid) { showToast('Precisa de estar autenticado.', 'error'); return; }
+  
+  // Validar limite de 30 minutos antes do evento
+  const agora = new Date();
+  const eventoInicio = ev.inicio?.toDate ? ev.inicio.toDate() : new Date(ev.inicio);
+  const minutosFaltam = (eventoInicio - agora) / (1000 * 60);
+  if (minutosFaltam <= 30) {
+    const msg = minutosFaltam < 0 
+      ? 'Este evento já começou ou terminou.'
+      : 'Só é possível inscrever-se até 30 minutos antes do evento.';
+    showToast(msg, 'error');
+    return;
+  }
+  
+  try {
+    if (ev.vagas > 0) {
+      const count = (await getDocs(query(collection(db,'inscricoes'), where('eventoId','==',eventoId)))).size;
+      if (count >= ev.vagas) { showToast('Sem vagas disponíveis.', 'error'); return; }
+    }
+    await setDoc(doc(db,'inscricoes', `${uid}_${eventoId}`), {
+      uid, eventoId,
+      nome: currentUser.name || '', email: currentUser.email || '', turma: currentUser.turma || '',
+      inscritoEm: serverTimestamp(),
+    });
+    ev._inscrito = true;
+
+    // Actualiza TODOS os botões deste evento — texto, estilo e onclick
+    document.querySelectorAll(`#btn-insc-${eventoId}`).forEach(b => {
+      b.textContent = 'Inscrito ✓';
+      b.className   = 'h-8 px-4 rounded-lg bg-green-100 text-green-600 hover:bg-red-50 hover:text-red-500 text-xs font-bold transition-colors';
+      b.onclick     = (e) => { e.stopPropagation(); confirmarCancelamento(eventoId); };
+    });
+
+    showToast(`Inscrito em "${ev.titulo}" · ${formatarDataEvento(ev.inicio)} ${formatarHoraEvento(ev.inicio)}`, 'check_circle');
+  } catch(e) { showToast('Erro na inscrição: ' + e.message, 'error'); }
+};
+
+
+// ═════════════════════════════════════════════════════════════
+//  PESQUISA DE TURMAS — admin
+// ═════════════════════════════════════════════════════════════
+let _todasTurmasAdmin = []; // cache das turmas para pesquisa
+let _dropdownIdx      = -1; // índice de navegação por teclado
+
+// Preenche a cache quando as turmas são carregadas
+async function carregarCacheTurmas() {
+  if (_todasTurmasAdmin.length) return;
+  try {
+    const snap = await getDocs(collection(db, 'turmas'));
+    snap.forEach(d => _todasTurmasAdmin.push({ id: d.id, ...d.data() }));
+    _todasTurmasAdmin.sort((a,b) => {
+      const dif = parseInt(a.ano||0) - parseInt(b.ano||0);
+      return dif !== 0 ? dif : (a.letra||'').localeCompare(b.letra||'');
+    });
+    // Preenche também o select oculto (para compatibilidade)
+    const sel = document.getElementById('admin-turma-select');
+    if (sel) {
+      sel.innerHTML = '<option value="">—</option>' +
+        _todasTurmasAdmin.map(t =>
+          `<option value="${t.id}">${t.nome||t.id}${t.curso?' · '+t.curso:''}</option>`
+        ).join('');
+    }
+  } catch(e) { console.warn('Erro ao carregar turmas:', e.message); }
+}
+
+window.abrirDropdownTurmas = async function() {
+  await carregarCacheTurmas();
+  filtrarTurmasAdmin(document.getElementById('admin-turma-search')?.value || '');
+};
+
+window.filtrarTurmasAdmin = function(q) {
+  const dd = document.getElementById('admin-turma-dropdown');
+  if (!dd) return;
+  const termo = q.toLowerCase().trim();
+  const lista = termo
+    ? _todasTurmasAdmin.filter(t =>
+        (t.nome||'').toLowerCase().includes(termo) ||
+        (t.id||'').toLowerCase().includes(termo)   ||
+        (t.curso||'').toLowerCase().includes(termo) ||
+        (t.ano||'').includes(termo) ||
+        (t.letra||'').toLowerCase().includes(termo)
+      )
+    : _todasTurmasAdmin;
+
+  if (!lista.length) {
+    dd.innerHTML = `<div class="px-4 py-3 text-xs text-slate-400 italic">Sem resultados para "${q}"</div>`;
+  } else {
+    dd.innerHTML = lista.map((t,i) => `
+      <button type="button" data-id="${t.id}" data-nome="${t.nome||t.id}"
+        onclick="selTurmaAdmin('${t.id}','${(t.nome||t.id).replace(/'/g,"\\'")}')"
+        class="dropdown-turma-item w-full text-left px-4 py-2.5 text-sm hover:bg-primary/5 hover:text-primary transition-colors flex items-center justify-between gap-2"
+        data-idx="${i}">
+        <span class="font-bold">${t.nome||t.id}</span>
+        ${t.curso ? `<span class="text-xs text-slate-400 truncate">${t.curso}</span>` : ''}
+      </button>`).join('');
+  }
+  dd.classList.remove('hidden');
+  _dropdownIdx = -1;
+};
+
+window.navDropdownTurmas = function(e) {
+  const items = document.querySelectorAll('.dropdown-turma-item');
+  if (!items.length) return;
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    _dropdownIdx = Math.min(_dropdownIdx + 1, items.length - 1);
+    items.forEach((el,i) => el.classList.toggle('bg-primary/5', i === _dropdownIdx));
+    items[_dropdownIdx]?.scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    _dropdownIdx = Math.max(_dropdownIdx - 1, 0);
+    items.forEach((el,i) => el.classList.toggle('bg-primary/5', i === _dropdownIdx));
+    items[_dropdownIdx]?.scrollIntoView({ block:'nearest' });
+  } else if (e.key === 'Enter' && _dropdownIdx >= 0) {
+    e.preventDefault();
+    items[_dropdownIdx]?.click();
+  } else if (e.key === 'Escape') {
+    fecharDropdownTurmas();
+  }
+};
+
+window.selTurmaAdmin = function(id, nome) {
+  // Actualiza o input de pesquisa e label
+  const input = document.getElementById('admin-turma-search');
+  if (input) input.value = '';
+  const label = document.getElementById('admin-turma-label');
+  const wrap  = document.getElementById('admin-turma-seleccionada');
+  if (label) label.textContent = nome;
+  if (wrap)  wrap.classList.remove('hidden');
+  fecharDropdownTurmas();
+  // Sincroniza o select oculto e carrega
+  const sel = document.getElementById('admin-turma-select');
+  if (sel) { sel.value = id; }
+  mudarTurmaAdmin(id);
+};
+
+window.limparSelTurmaAdmin = function() {
+  const label = document.getElementById('admin-turma-label');
+  const wrap  = document.getElementById('admin-turma-seleccionada');
+  if (label) label.textContent = '';
+  if (wrap)  wrap.classList.add('hidden');
+  const input = document.getElementById('admin-turma-search');
+  if (input) { input.value = ''; input.focus(); }
+  const sel = document.getElementById('admin-turma-select');
+  if (sel) sel.value = '';
+  AULAS_ACTIVAS = []; TURMA_ACTIVA = '';
+  document.getElementById('horario-turma').textContent = 'Escolha uma turma';
+  document.getElementById('horario-body').innerHTML =
+    `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-sm">Escolha uma turma para ver o horário.</td></tr>`;
+};
+
+function fecharDropdownTurmas() {
+  document.getElementById('admin-turma-dropdown')?.classList.add('hidden');
+}
+
+// Fecha dropdown ao clicar fora
+document.addEventListener('click', e => {
+  const sel = document.getElementById('admin-turma-selector');
+  if (sel && !sel.contains(e.target)) fecharDropdownTurmas();
+});
+
+// ═════════════════════════════════════════════════════════════
+//  SISTEMA DE NOTIFICAÇÕES
+// ═════════════════════════════════════════════════════════════
+// Colecção: notificacoes/{uid}/items/{id}
+// Campos: tipo, titulo, corpo, lida, criadoEm, link, icone
+
+let _notifAberto   = false;
+let _unsubNotif    = null;
+const NOTIF_TIPOS_ICONE = {
+  horario:  { ico:'schedule',     cor:'text-primary'      },
+  ementa:   { ico:'restaurant',   cor:'text-orange-500'   },
+  evento:   { ico:'event',        cor:'text-blue-500'     },
+  post:     { ico:'forum',        cor:'text-violet-500'   },
+  like:     { ico:'favorite',     cor:'text-red-500'      },
+  comentario:{ ico:'comment',     cor:'text-amber-500'    },
+};
+
+function tempoRelNotif(ts) {
+  if (!ts) return '';
+  const d    = ts?.toDate ? ts.toDate() : new Date(ts);
+  const diff = Math.floor((Date.now() - d) / 1000);
+  if (diff < 60)    return 'agora';
+  if (diff < 3600)  return Math.floor(diff/60) + ' min atrás';
+  if (diff < 86400) return Math.floor(diff/3600) + ' h atrás';
+  const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  return d.getDate() + ' ' + MESES[d.getMonth()];
+}
+
+// Inicia listener de notificações em tempo real
+function iniciarNotificacoes() {
+  if (!currentUser?.uid) return;
+  const q = query(
+    collection(db, 'notificacoes', currentUser.uid, 'items'),
+    orderBy('criadoEm', 'desc'),
+    limit(30)
+  );
+  _unsubNotif = onSnapshot(q, snap => {
+    const notifs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const naolidas = notifs.filter(n => !n.lida).length;
+    actualizarBadgeNotif(naolidas);
+    renderNotificacoes(notifs);
+  });
+}
+
+function actualizarBadgeNotif(count) {
+  const badge = document.getElementById('notif-badge');
+  if (!badge) return;
+  if (count > 0) {
+    badge.textContent = count > 99 ? '99+' : count;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+
+function renderNotificacoes(notifs) {
+  const lista   = document.getElementById('notif-lista');
+  const btnTudo = document.getElementById('notif-marcar-todas');
+  if (!lista) return;
+  const naoLidas = notifs.filter(n => !n.lida);
+  if (btnTudo) btnTudo.classList.toggle('hidden', naoLidas.length === 0);
+
+  if (!notifs.length) {
+    lista.innerHTML = `
+      <div class="flex flex-col items-center gap-3 py-10 text-slate-400">
+        <span class="material-symbols-outlined text-3xl">notifications_none</span>
+        <p class="text-xs">Não há novas notificações</p>
+      </div>`;
+    return;
+  }
+
+  lista.innerHTML = notifs.map(n => {
+    const info = NOTIF_TIPOS_ICONE[n.tipo] || NOTIF_TIPOS_ICONE.post;
+    return `
+    <button onclick="clicarNotificacao('${n.id}','${n.lida?'true':'false'}')"
+      class="w-full flex items-start gap-3 px-5 py-3.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60 ${n.lida ? '' : 'bg-primary/5 dark:bg-primary/10'}">
+      <div class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 mt-0.5">
+        <span class="material-symbols-outlined text-lg ${info.cor}">${info.ico}</span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${n.titulo||''}</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">${n.corpo||''}</p>
+        <p class="text-[10px] text-slate-400 mt-1">${tempoRelNotif(n.criadoEm)}</p>
+      </div>
+      ${!n.lida ? '<span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>' : ''}
+    </button>`;
+  }).join('');
+}
+
+window.togglePainelNotif = function(e) {
+  e.stopPropagation();
+  _notifAberto = !_notifAberto;
+  const painel = document.getElementById('notif-painel');
+  if (_notifAberto) {
+    painel.classList.remove('opacity-0','scale-95','pointer-events-none');
+  } else {
+    painel.classList.add('opacity-0','scale-95','pointer-events-none');
+  }
+};
+
+// Fechar ao clicar fora
+document.addEventListener('click', e => {
+  const painel = document.getElementById('notif-painel');
+  const btn    = document.getElementById('btn-notif');
+  if (_notifAberto && painel && !painel.contains(e.target) && !btn?.contains(e.target)) {
+    _notifAberto = false;
+    painel.classList.add('opacity-0','scale-95','pointer-events-none');
+  }
+});
+
+// Fechar modal de detalhe do evento ao pressionar ESC
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const ov = document.getElementById('modal-detalhe-overlay');
+    if (ov && !ov.classList.contains('opacity-0')) {
+      fecharModalDetalhe();
+    }
+  }
+});
+
+window.clicarNotificacao = async function(id, jaLida) {
+  if (jaLida === 'false') {
+    try {
+      await setDoc(
+        doc(db, 'notificacoes', currentUser.uid, 'items', id),
+        { lida: true },
+        { merge: true }
+      );
+    } catch(e) { console.warn(e); }
+  }
+};
+
+window.marcarTodasLidas = async function() {
+  try {
+    const snap = await getDocs(
+      query(collection(db,'notificacoes',currentUser.uid,'items'), where('lida','==',false))
+    );
+    const batch = writeBatch(db);
+    snap.forEach(d => batch.update(d.ref, { lida: true }));
+    await batch.commit();
+    showToast('Todas as notificações marcadas como lidas.', 'done_all');
+  } catch(e) { showToast('Erro: ' + e.message, 'error'); }
+};
+
+// ── Criar notificação para um utilizador ─────────────────
+async function criarNotificacao(uid, tipo, titulo, corpo, postId, eventoId) {
+  if (!uid) return;
+  try {
+    const doc_data = { tipo, titulo, corpo, lida: false, criadoEm: serverTimestamp() };
+    if (postId)   doc_data.postId   = postId;
+    if (eventoId) doc_data.eventoId = eventoId;
+    await addDoc(collection(db,'notificacoes',uid,'items'), doc_data);
+  } catch(e) { console.warn('Notif error:', e.message); }
+}
+
+// ── Apagar notificações por postId e tipo ────────────────
+async function apagarNotificacaoPorPost(uid, tipo, postId) {
+  if (!uid || !postId) return;
+  try {
+    const q = query(
+      collection(db,'notificacoes',uid,'items'),
+      where('tipo','==',tipo),
+      where('postId','==',postId)
+    );
+    const snap = await getDocs(q);
+    const batch = writeBatch(db);
+    snap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  } catch(e) { console.warn('Delete notif error:', e.message); }
+}
+
+// ── Apagar notificações de evento para todos os utilizadores ─
+async function apagarNotificacoesPorEvento(eventoId) {
+  if (!eventoId) return;
+  try {
+    // Busca todos os utilizadores e apaga as notificações do evento em cada um
+    const usersSnap = await getDocs(collection(db,'users'));
+    const promises  = [];
+    usersSnap.forEach(u => {
+      const q = query(
+        collection(db,'notificacoes',u.id,'items'),
+        where('eventoId','==',eventoId)
+      );
+      promises.push(
+        getDocs(q).then(snap => {
+          if (snap.empty) return;
+          const batch = writeBatch(db);
+          snap.forEach(d => batch.delete(d.ref));
+          return batch.commit();
+        })
+      );
+    });
+    await Promise.all(promises);
+  } catch(e) { console.warn('Delete evento notif error:', e.message); }
+}
+
+// Expor funções globalmente para feed.html aceder
+window.apagarNotificacaoPorPost = apagarNotificacaoPorPost;
+window.criarNotificacao = criarNotificacao;
+
+// ── Notificar mudanças de horário ────────────────────────
+// Chamado após guardarModalHorario / mhGuardarDia
+async function notificarMudancaHorario(turmaId, nomeT, autorNome) {
+  try {
+    // Notifica todos os alunos da turma
+    const snap = await getDocs(query(collection(db,'users'), where('turma','==',turmaId)));
+    snap.forEach(d => {
+      if (d.id !== currentUser.uid)
+        criarNotificacao(d.id, 'horario',
+          `Horário da ${nomeT} actualizado`,
+          `${autorNome} alterou o horário da turma ${nomeT}.`);
+    });
+    // Notifica professores que leccionam nessa turma
+    if (AULAS_ACTIVAS?.length) {
+      const uidsProf = new Set(AULAS_ACTIVAS.filter(a=>a.professorUid).map(a=>a.professorUid));
+      uidsProf.forEach(uid => {
+        if (uid !== currentUser.uid)
+          criarNotificacao(uid, 'horario',
+            `Horário da ${nomeT} actualizado`,
+            `${autorNome} alterou o horário da turma ${nomeT}.`);
+      });
+    }
+  } catch(e) { console.warn(e); }
+}
+
+// ── Notificar nova ementa ─────────────────────────────────
+// Injectado no guardarEmenta existente via monkey-patch após init
+function patchGuardarEmenta() {
+  const original = window.guardarEmenta;
+  if (!original) return;
+  window.guardarEmenta = async function() {
+    await original();
+    // Depois de guardar, notifica todos os utilizadores autenticados
+    try {
+      const snap = await getDocs(collection(db,'users'));
+      snap.forEach(d => {
+        if (d.id !== currentUser.uid)
+          criarNotificacao(d.id, 'ementa',
+            'Ementa semanal actualizada',
+            `A ementa da semana foi actualizada por ${currentUser.name||'Admin'}.`);
+      });
+    } catch(e) {}
+  };
+}
+
+// ── Notificar novo evento ─────────────────────────────────
+// Chamado no guardarEvento após sucesso
+async function notificarNovoEvento(titulo, isNovo, eventoId) {
+  try {
+    const snap = await getDocs(collection(db,'users'));
+    snap.forEach(d => {
+      if (d.id !== currentUser.uid)
+        criarNotificacao(d.id, 'evento',
+          isNovo ? `Novo evento: ${titulo}` : `Evento actualizado: ${titulo}`,
+          isNovo
+            ? `Foi criado um novo evento escolar: "${titulo}".`
+            : `O evento "${titulo}" foi actualizado.`,
+          null,      // postId
+          eventoId   // eventoId
+        );
+    });
+  } catch(e) { console.warn(e); }
+}
+
+// Patch guardarEvento para notificar
+function patchGuardarEvento() {
+  const original = window.guardarEvento;
+  if (!original) return;
+  window.guardarEvento = async function() {
+    const isNovo   = !EVENTO_EDIT_ID;
+    const titulo   = document.getElementById('ev-titulo')?.value.trim() || 'Evento';
+    const eventoId = EVENTO_EDIT_ID; // null se for novo (será preenchido após criação)
+    await original();
+    // Após original() o EVENTOS_CACHE já foi recarregado — busca o ID do evento criado
+    const eventoIdFinal = isNovo
+      ? (EVENTOS_CACHE.find(e => e.titulo === titulo)?.id || null)
+      : eventoId;
+    await notificarNovoEvento(titulo, isNovo, eventoIdFinal);
+  };
+}
+
+// ── Notificar like e comentário no post ──────────────────
+// As páginas feed.html já guardam no Firebase — aqui intercept via onSnapshot de posts
+// (as notificações de likes e comentários são geradas no feed.html directamente)
+// Aqui apenas subscrevemos para receber as notificações próprias
+
+// ─────────────────────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────────────────────
+if (currentUser.role === 'admin') {
+  document.getElementById('btn-gerir-turmas')?.classList.replace('hidden','flex');
+  document.getElementById('btn-gerir-horario')?.classList.replace('hidden','flex');
+  document.getElementById('btn-admin-ementa')?.classList.replace('hidden','flex');
+  document.getElementById('btn-criar-evento')?.classList.replace('hidden','flex');
+}
+renderEmenta();
+iniciarHorario();
+carregarEventos();
+iniciarNotificacoes();
+setTimeout(() => { patchGuardarEmenta(); patchGuardarEvento(); }, 500);
+
+// Patch no guardar horário para enviar notificações
+const _origGuardarHorario = window.mhGuardarDia;
+if (_origGuardarHorario) {
+  window.mhGuardarDia = async function() {
+    await _origGuardarHorario();
+    const sel   = document.getElementById('mh-turma-select');
+    const tid   = sel?.value;
+    const nome  = sel?.selectedOptions[0]?.dataset.nome || tid;
+    if (tid) await notificarMudancaHorario(tid, nome, currentUser.name||'Admin');
+  };
+}
+
+// Actualiza o estado das aulas a cada minuto (sem recarregar do Firestore)
+setInterval(() => { if (AULAS_ACTIVAS.length) renderHorario(); }, 60 * 1000);
+
+</script>
+</body>
+</html>

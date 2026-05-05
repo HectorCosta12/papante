@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Fórum | D-ESMC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<script>
+  tailwind.config = {
+    darkMode:"class",
+    theme:{ extend:{
+      colors:{ primary:"#4ca64c","background-light":"#f8faf8","background-dark":"#0d1a0d" },
+      fontFamily:{ display:["Lexend","sans-serif"] }
+    }}
+  }
+</script>
+<style>
+@keyframes fadeUp   { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+@keyframes likePop  { 0%{transform:scale(1)} 35%{transform:scale(1.5)} 100%{transform:scale(1)} }
+@keyframes slideIn  { from{opacity:0;transform:translateX(12px)} to{opacity:1;transform:translateX(0)} }
+@keyframes pulse2   { 0%,100%{opacity:1} 50%{opacity:.5} }
+
+.post-card   { animation: fadeUp  .28s ease both; }
+.coment-item { animation: slideIn .2s  ease both; }
+.like-pop    { animation: likePop .28s ease; }
+
+.coments-body { display:none; }
+.coments-body.open { display:flex; flex-direction:column; gap:.75rem; }
+
+textarea { field-sizing:content; min-height:44px; }
+.pinned-bar { background:linear-gradient(90deg,#4ca64c15,transparent); }
+
+/* highlight da pesquisa */
+mark { background:#4ca64c22; color:inherit; border-radius:2px; padding:0 2px; }
+
+/* barra de pesquisa focus */
+#pesquisa-input:focus { outline:none; }
+
+/* scrollbar thin */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:99px; }
+.dark ::-webkit-scrollbar-thumb { background:#334155; }
+
+/* trending pill */
+.tag-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 10px;
+            border-radius:99px; font-size:11px; font-weight:700; cursor:pointer;
+            background:var(--tw-bg); transition:filter .15s; }
+.tag-pill:hover { filter:brightness(.92); }
+
+/* Sidebar mobile animations */
+#sidebar { transition: transform 0.3s ease, opacity 0.3s ease; }
+[data-sidebar-overlay] { transition: opacity 0.3s ease; }
+
+@media (max-width: 1024px) {
+  #sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 224px !important;
+    max-width: 100%;
+    z-index: 40;
+    transform: translateX(-100%);
+    box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+  }
+  #sidebar.sidebar-open {
+    transform: translateX(0);
+  }
+  [data-sidebar-overlay] {
+    display: none;
+  }
+  [data-sidebar-overlay].overlay-open {
+    display: block;
+  }
+  main { overflow-x: hidden; }
+}
+
+@media (max-width: 640px) {
+  main .max-w-xl { max-width: 100%; padding-left: 1rem; padding-right: 1rem; }
+  main h1 { font-size: 1.25rem !important; }
+  main .text-sm { font-size: 0.8125rem !important; }
+  .w-72 { display: none !important; }
+  main .px-3 { padding-left: 0.75rem !important; padding-right: 0.75rem !important; }
+  main .rounded-2xl { border-radius: 0.75rem !important; }
+  button { padding: 0.625rem 1rem !important; font-size: 0.875rem !important; }
+  .md\\:col-span-3 { column-span: auto !important; }
+}
+</style>
+</head>
+
+<body class="font-display bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 antialiased">
+<div class="flex h-screen overflow-hidden">
+
+<!-- Overlay para móvel -->
+<div data-sidebar-overlay class="fixed inset-0 bg-black/50 lg:hidden z-30" onclick="toggleSidebarFeed()"></div>
+
+<!-- ═══════════════════════════════════════════════════
+     SIDEBAR ESQUERDA (navegação)
+════════════════════════════════════════════════════ -->
+<aside id="sidebar" class="w-56 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0">
+  <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+    <div class="bg-primary text-white p-1.5 rounded-lg shrink-0">
+      <span class="material-symbols-outlined text-xl">school</span>
+    </div>
+    <h2 class="text-base font-black text-slate-900 dark:text-white">D-<span class="text-primary">ESMC</span></h2>
+  </div>
+  <nav class="flex-1 py-4 overflow-y-auto">
+    <p class="text-[9px] font-bold uppercase tracking-widest text-slate-400 px-6 mb-1.5">Menu</p>
+    <a href="index.html"   class="flex items-center gap-2.5 px-6 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"><span class="material-symbols-outlined text-lg">dashboard</span>Dashboard</a>
+    <a href="info.html"    class="flex items-center gap-2.5 px-6 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"><span class="material-symbols-outlined text-lg">calendar_month</span>Horários</a>
+    <a href="feed.html"    class="flex items-center gap-2.5 px-6 py-2.5 bg-primary/10 text-primary border-r-4 border-primary text-sm font-bold"><span class="material-symbols-outlined text-lg">forum</span>Fórum</a>
+    <a href="profile.html" class="flex items-center gap-2.5 px-6 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors text-sm"><span class="material-symbols-outlined text-lg">person</span>Perfil</a>
+  </nav>
+  <!-- Info do utilizador -->
+  <div id="sidebar-user" class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2.5">
+    <div id="sidebar-avatar" class="w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0"></div>
+    <div class="flex-1 min-w-0">
+      <p id="sidebar-nome" class="text-xs font-bold text-slate-900 dark:text-white truncate"></p>
+      <p id="sidebar-role" class="text-[10px] text-slate-400 truncate"></p>
+    </div>
+  </div>
+  <div class="px-3 pb-3">
+    <button onclick="logout()" class="flex w-full items-center gap-2.5 px-4 py-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors text-sm font-bold">
+      <span class="material-symbols-outlined text-lg">logout</span>Sair
+    </button>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════════════════════════════
+     FEED CENTRAL
+════════════════════════════════════════════════════ -->
+<main class="flex-1 flex flex-col overflow-hidden">
+
+  <!-- Topbar -->
+  <div class="shrink-0 h-13 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between px-5 gap-3">
+    <div class="flex items-center gap-2.5">
+      <button id="sidebar-toggle" onclick="toggleSidebarFeed()" class="lg:hidden h-8 w-8 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+        <span class="material-symbols-outlined text-lg">menu</span>
+      </button>
+      <span class="text-sm font-black text-slate-900 dark:text-white">Fórum Escolar</span>
+      <span id="feed-contagem" class="hidden sm:block text-xs text-slate-400 font-normal"></span>
+    </div>
+    <!-- Filtros -->
+    <div class="flex bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 gap-0.5">
+      <button onclick="setFiltro('recentes')"   data-filtro="recentes"   class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 text-slate-700 dark:text-white shadow-sm">Recentes</button>
+      <button onclick="setFiltro('populares')"  data-filtro="populares"  class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Populares</button>
+      <button id="btn-filtro-meus" onclick="setFiltro('meus')" data-filtro="meus" class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Os meus</button>
+      <button onclick="setFiltro('guardados')"  data-filtro="guardados"  class="filtro-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm leading-none">bookmark</span>Guardados
+      </button>
+    </div>
+  </div>
+
+  <!-- Feed scrollável -->
+  <div class="flex-1 overflow-y-auto">
+    <div class="max-w-xl mx-auto px-3 py-5 flex flex-col gap-0">
+
+      <!-- Caixa criar (prof/admin) -->
+      <div id="box-criar" class="hidden mb-5">
+        <div id="criar-collapsed" class="flex items-center gap-2.5 cursor-text" onclick="expandirCriar()">
+          <div id="avatar-criar" class="w-9 h-9 rounded-full flex items-center justify-center font-black text-xs shrink-0"></div>
+          <div class="flex-1 px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-400 hover:border-primary/40 transition-colors">
+            Partilhar algo com a turma...
+          </div>
+        </div>
+        <div id="criar-expanded" class="hidden bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="flex items-start gap-2.5 p-4">
+            <div id="avatar-criar-2" class="w-9 h-9 rounded-full flex items-center justify-center font-black text-xs shrink-0 mt-0.5"></div>
+            <div class="flex-1 flex flex-col gap-2">
+              <input id="novo-titulo" type="text" maxlength="120" placeholder="Título do tópico..."
+                class="w-full text-sm font-bold text-slate-900 dark:text-white bg-transparent outline-none placeholder:text-slate-400 border-b border-slate-200 dark:border-slate-700 pb-1.5"/>
+              <textarea id="novo-texto" maxlength="2000" placeholder="Descrição (opcional)..."
+                class="w-full text-sm text-slate-600 dark:text-slate-300 bg-transparent outline-none resize-none placeholder:text-slate-400"></textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-4 pb-4 gap-3">
+            <div class="flex items-center gap-1">
+              <button id="btn-pin" onclick="togglePin()" title="Fixar tópico"
+                class="hidden h-8 w-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-amber-50 hover:text-amber-500 transition-colors">
+                <span class="material-symbols-outlined text-base">push_pin</span>
+              </button>
+              <span id="chars-counter" class="text-xs text-slate-400">0/2000</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="fecharCriar()" class="px-3 py-2 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+              <button onclick="publicarTopico()"
+                class="px-4 py-2 rounded-xl bg-primary text-white text-sm font-bold hover:brightness-110 transition-all shadow shadow-primary/20 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base" id="pub-icon">send</span>
+                <span id="pub-txt">Publicar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resultado de pesquisa -->
+      <div id="pesquisa-resultado" class="hidden mb-3 flex items-center gap-2 text-xs text-slate-500">
+        <span class="material-symbols-outlined text-sm">search</span>
+        <span id="pesquisa-label"></span>
+        <button onclick="limparPesquisa()" class="ml-auto text-primary font-bold hover:underline">Limpar</button>
+      </div>
+
+      <!-- Lista de tópicos -->
+      <div id="feed-lista">
+        <div class="py-20 flex flex-col items-center gap-3 text-slate-400">
+          <span class="material-symbols-outlined animate-spin text-3xl">refresh</span>
+          <span class="text-sm">A carregar...</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════════════════════════════════════════
+     PAINEL DIREITO (pesquisa + widgets)
+════════════════════════════════════════════════════ -->
+<aside class="hidden lg:flex w-72 border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex-col gap-0 overflow-y-auto shrink-0">
+
+  <!-- Barra de pesquisa -->
+  <div class="px-4 pt-4 pb-3 border-b border-slate-100 dark:border-slate-800 sticky top-0 bg-white dark:bg-slate-900 z-10">
+    <div class="relative">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none">search</span>
+      <input id="pesquisa-input" type="text" placeholder="Pesquisar tópicos..."
+        oninput="pesquisar(this.value)"
+        class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm outline-none placeholder:text-slate-400 text-slate-900 dark:text-white transition-colors focus:bg-white dark:focus:bg-slate-700 focus:ring-2 focus:ring-primary/30 border border-transparent focus:border-primary/20"/>
+      <button id="pesquisa-clear" onclick="limparPesquisa()"
+        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 h-6 w-6 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+        <span class="material-symbols-outlined text-sm">close</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Resultados de pesquisa (aparece quando há query) -->
+  <div id="pesquisa-resultados-painel" class="hidden flex-col px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Resultados</p>
+    <div id="pesquisa-resultados-lista" class="flex flex-col gap-1.5"></div>
+  </div>
+
+  <!-- Tópicos em destaque -->
+  <div class="px-4 py-4 border-b border-slate-100 dark:border-slate-800">
+    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Em destaque</p>
+    <div id="trending-lista" class="flex flex-col gap-1.5">
+      <p class="text-xs text-slate-400 italic">A carregar...</p>
+    </div>
+  </div>
+
+  <!-- Quem publicou mais -->
+  <div class="px-4 py-4 border-b border-slate-100 dark:border-slate-800">
+    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">Mais activos</p>
+    <div id="top-autores" class="flex flex-col gap-2">
+      <p class="text-xs text-slate-400 italic">A carregar...</p>
+    </div>
+  </div>
+
+  <!-- Publicações recentes do utilizador actual -->
+  <div class="px-4 py-4">
+    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">As minhas publicações</p>
+    <div id="minhas-publicacoes" class="flex flex-col gap-1.5">
+      <p class="text-xs text-slate-400 italic">A carregar...</p>
+    </div>
+  </div>
+
+</aside>
+</div>
+
+<!-- ══ MODAL APAGAR ════════════════════════════════════ -->
+<div id="modal-apagar-overlay"
+     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200">
+  <div id="modal-apagar-box"
+       class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 flex flex-col gap-4 opacity-0 scale-95 transition-all duration-200">
+    <div class="flex gap-3 items-start">
+      <div class="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-red-500">delete_forever</span>
+      </div>
+      <div>
+        <p class="font-black text-slate-900 dark:text-white">Apagar?</p>
+        <p class="text-sm text-slate-500 mt-0.5" id="modal-apagar-desc"></p>
+      </div>
+    </div>
+    <div class="flex gap-2">
+      <button onclick="fecharModalApagar()" class="flex-1 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold text-slate-600 hover:bg-slate-200 transition-colors">Cancelar</button>
+      <button onclick="confirmarApagar()"   class="flex-1 h-10 rounded-xl bg-red-500 text-white text-sm font-bold hover:bg-red-600 transition-colors flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-base" id="apagar-icon">delete</span>
+        <span id="apagar-txt">Apagar</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ═══════════════════════════════════════════ -->
+<div id="toast"
+     class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[99] flex items-center gap-3 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-slate-700 text-white text-sm font-bold shadow-2xl opacity-0 translate-y-4 pointer-events-none transition-all duration-300 whitespace-nowrap">
+  <span class="material-symbols-outlined text-base" id="toast-icon">check_circle</span>
+  <span id="toast-msg">—</span>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore, collection, doc,
+  addDoc, getDoc, setDoc, updateDoc, deleteDoc,
+  query, orderBy, onSnapshot, serverTimestamp, getDocs, where,
+  arrayUnion, arrayRemove
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const FB = {
+  apiKey:            "AIzaSyBvgOxRdAyknjVgsL1D3zACAVTbZXHD718",
+  authDomain:        "d-esmc.firebaseapp.com",
+  projectId:         "d-esmc",
+  storageBucket:     "d-esmc.firebasestorage.app",
+  messagingSenderId: "294329834193",
+  appId:             "1:294329834193:web:364a5e921261d4edf8c3f0"
+};
+const app = initializeApp(FB);
+const db  = getFirestore(app);
+
+// ── Utilizador ────────────────────────────────────────────
+const raw = sessionStorage.getItem('castilho_user');
+if (!raw) { window.location.href = 'login.html'; }
+const CU = JSON.parse(raw || '{}');
+
+const podeEscrever = CU.role === 'admin' || CU.role === 'teacher';
+const isAdmin      = CU.role === 'admin';
+
+if (localStorage.getItem('dark_' + CU.uid) === '1')
+  document.documentElement.classList.add('dark');
+
+// Preencher sidebar user
+const ROLE_LABEL = { admin:'Administrador', teacher:'Professor', student:'Aluno' };
+const AVATAR_BG  = {
+  admin:   'bg-primary/20 text-primary',
+  teacher: 'bg-amber-100 text-amber-700',
+  student: 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300',
+};
+const av = document.getElementById('sidebar-avatar');
+if (av) { av.className = `w-8 h-8 rounded-full flex items-center justify-center font-black text-xs shrink-0 ${AVATAR_BG[CU.role]||AVATAR_BG.student}`; av.textContent = iniciais(CU.name||CU.email); }
+const sn = document.getElementById('sidebar-nome'); if (sn) sn.textContent = CU.name || CU.email || '';
+const sr = document.getElementById('sidebar-role'); if (sr) sr.textContent = ROLE_LABEL[CU.role] || 'Aluno';
+
+window.logout = () => {
+  sessionStorage.clear();
+  localStorage.removeItem('auth_token');
+  history.replaceState({ isAuthenticated: false }, '', 'login.html');
+  window.location.href = 'login.html';
+};
+
+// Impedir acesso às páginas autenticadas usando botão voltar do navegador
+window.addEventListener('popstate', (e) => {
+  const isAuthenticated = sessionStorage.getItem('castilho_user');
+  if (!isAuthenticated && !window.location.href.includes('login.html') && !window.location.href.includes('register.html')) {
+    window.location.href = 'login.html';
+  }
+});
+
+// ── Toggle Sidebar Mobile ──────────────────────────────────
+window.toggleSidebarFeed = function() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.querySelector('[data-sidebar-overlay]');
+  sidebar.classList.toggle('sidebar-open');
+  overlay.classList.toggle('overlay-open');
+};
+
+// Fechar sidebar ao clicar num link
+document.querySelectorAll('#sidebar a').forEach(link => {
+  link.addEventListener('click', () => {
+    if (window.innerWidth < 1024) {
+      document.getElementById('sidebar').classList.remove('sidebar-open');
+      document.querySelector('[data-sidebar-overlay]').classList.remove('overlay-open');
+    }
+  });
+});
+
+// Fechar sidebar ao redimensionar para desktop
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1024) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar) sidebar.classList.remove('sidebar-open');
+    if (overlay) overlay.classList.remove('overlay-open');
+  }
+});
+
+// Fechar sidebar com ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && window.innerWidth < 1024) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar && sidebar.classList.contains('sidebar-open')) {
+      sidebar.classList.remove('sidebar-open');
+      overlay.classList.remove('overlay-open');
+    }
+  }
+});
+
+// Fechar sidebar ao redimensionar para desktop
+window.addEventListener('resize', () => {
+  if (window.innerWidth >= 1024) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar) sidebar.classList.remove('sidebar-open');
+    if (overlay) overlay.classList.remove('overlay-open');
+  }
+});
+
+// Fechar sidebar com ESC key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && window.innerWidth < 1024) {
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.querySelector('[data-sidebar-overlay]');
+    if (sidebar && sidebar.classList.contains('sidebar-open')) {
+      sidebar.classList.remove('sidebar-open');
+      overlay.classList.remove('overlay-open');
+    }
+  }
+});
+
+// ── Helpers ───────────────────────────────────────────────
+const MESES = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+function tempoRel(ts) {
+  if (!ts) return '';
+  const d   = ts?.toDate ? ts.toDate() : new Date(ts);
+  const seg = Math.floor((Date.now() - d) / 1000);
+  if (seg < 60)    return 'agora';
+  if (seg < 3600)  return Math.floor(seg/60) + ' min';
+  if (seg < 86400) return Math.floor(seg/3600) + ' h';
+  if (seg < 604800) return Math.floor(seg/86400) + ' d';
+  return d.getDate() + ' ' + MESES[d.getMonth()];
+}
+function iniciais(n) { return (n||'U').split(' ').slice(0,2).map(p=>p[0]).join('').toUpperCase(); }
+
+const ROLE  = {
+  admin:   { bg:'bg-primary/15 text-primary',                                               label:'Admin' },
+  teacher: { bg:'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',     label:'Prof.' },
+  student: { bg:'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',        label:'Aluno' },
+};
+function badge(role) { const r=ROLE[role]||ROLE.student; return `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-black ${r.bg}">${r.label}</span>`; }
+function avatarDiv(nome,role,sz='w-9 h-9',txt='text-xs') { const c=AVATAR_BG[role]||AVATAR_BG.student; return `<div class="${sz} rounded-full ${c} flex items-center justify-center font-black ${txt} shrink-0">${iniciais(nome)}</div>`; }
+
+function initCriarAvatares() {
+  ['avatar-criar','avatar-criar-2'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const c=AVATAR_BG[CU.role]||AVATAR_BG.student;
+    el.className=`w-9 h-9 rounded-full ${c} flex items-center justify-center font-black text-xs shrink-0`;
+    el.textContent=iniciais(CU.name||CU.email);
+  });
+}
+
+// ── Criar tópico UI ───────────────────────────────────────
+let _pinned = false;
+
+window.expandirCriar = function() {
+  document.getElementById('criar-collapsed').classList.add('hidden');
+  document.getElementById('criar-expanded').classList.remove('hidden');
+  document.getElementById('novo-titulo').focus();
+  if (isAdmin) document.getElementById('btn-pin').classList.remove('hidden');
+};
+window.fecharCriar = function() {
+  document.getElementById('criar-expanded').classList.add('hidden');
+  document.getElementById('criar-collapsed').classList.remove('hidden');
+  document.getElementById('novo-titulo').value = '';
+  document.getElementById('novo-texto').value  = '';
+  document.getElementById('chars-counter').textContent = '0/2000';
+  _pinned = false;
+  const pin = document.getElementById('btn-pin');
+  if (pin) pin.className = 'hidden h-8 w-8 flex items-center justify-center rounded-lg text-slate-400 hover:bg-amber-50 hover:text-amber-500 transition-colors';
+};
+window.togglePin = function() {
+  _pinned = !_pinned;
+  const btn = document.getElementById('btn-pin');
+  btn.className = `hidden h-8 w-8 flex items-center justify-center rounded-lg transition-colors ${_pinned?'text-amber-500 bg-amber-50':'text-slate-400 hover:bg-amber-50 hover:text-amber-500'}`;
+  showToast(_pinned ? 'Tópico será fixado' : 'Não será fixado', 'push_pin');
+};
+document.getElementById('novo-texto')?.addEventListener('input', function() {
+  document.getElementById('chars-counter').textContent = this.value.length + '/2000';
+});
+document.addEventListener('click', e => {
+  const exp = document.getElementById('criar-expanded');
+  const box = document.getElementById('box-criar');
+  if (exp && !exp.classList.contains('hidden') && box && !box.contains(e.target)) fecharCriar();
+});
+
+// ── Filtro ────────────────────────────────────────────────
+let filtroActual   = 'recentes';
+let TODOS_POSTS    = [];
+let termoPesquisa  = '';
+
+window.setFiltro = function(f) {
+  filtroActual = f;
+  document.querySelectorAll('.filtro-btn').forEach(b => {
+    // Preserva hidden se o botão estiver escondido (ex: Os meus para alunos)
+    if (b.classList.contains('hidden')) return;
+    const on = b.dataset.filtro === f;
+    b.className = `filtro-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+      on ? 'bg-white dark:bg-slate-700 text-slate-700 dark:text-white shadow-sm'
+         : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+    }`;
+  });
+  renderFeed();
+};
+
+// ── Pesquisa ──────────────────────────────────────────────
+window.pesquisar = function(q) {
+  termoPesquisa = q.trim().toLowerCase();
+  const clearBtn = document.getElementById('pesquisa-clear');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !termoPesquisa);
+  renderPesquisaResultados();
+  renderFeed();
+};
+
+window.limparPesquisa = function() {
+  termoPesquisa = '';
+  const inp = document.getElementById('pesquisa-input');
+  if (inp) inp.value = '';
+  document.getElementById('pesquisa-clear')?.classList.add('hidden');
+  document.getElementById('pesquisa-resultados-painel')?.classList.add('hidden');
+  document.getElementById('pesquisa-resultado')?.classList.add('hidden');
+  renderFeed();
+};
+
+function renderPesquisaResultados() {
+  const painel = document.getElementById('pesquisa-resultados-painel');
+  const lista  = document.getElementById('pesquisa-resultados-lista');
+  if (!termoPesquisa) { painel?.classList.add('hidden'); return; }
+
+  const matches = TODOS_POSTS.filter(p =>
+    (p.titulo||'').toLowerCase().includes(termoPesquisa) ||
+    (p.descricao||p.texto||'').toLowerCase().includes(termoPesquisa)
+  );
+
+  painel?.classList.remove('hidden');
+  if (!matches.length) {
+    lista.innerHTML = `<p class="text-xs text-slate-400 italic">Sem resultados para "${termoPesquisa}".</p>`;
+    return;
+  }
+  lista.innerHTML = matches.slice(0,5).map(p => `
+    <button onclick="scrollParaPost('${p.id}')"
+      class="w-full text-left flex gap-2 p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
+      <span class="material-symbols-outlined text-slate-400 text-base shrink-0 mt-0.5">article</span>
+      <div class="flex-1 min-w-0">
+        <p class="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-primary transition-colors">${highlight(p.titulo||'', termoPesquisa)}</p>
+        <p class="text-[10px] text-slate-400">${tempoRel(p.criadoEm)} · ${(p.likes||[]).length} ♥ · ${(p.comentarios||[]).length} 💬</p>
+      </div>
+    </button>`).join('');
+  if (matches.length > 5)
+    lista.innerHTML += `<p class="text-[10px] text-slate-400 text-center pt-1">+${matches.length-5} resultados no feed</p>`;
+}
+
+function highlight(texto, termo) {
+  if (!termo) return texto;
+  return texto.replace(new RegExp(`(${termo.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi'), '<mark>$1</mark>');
+}
+
+window.scrollParaPost = function(postId) {
+  const el = document.getElementById('post-' + postId);
+  if (el) {
+    el.scrollIntoView({ behavior:'smooth', block:'center' });
+    el.classList.add('ring-2','ring-primary/40');
+    setTimeout(() => el.classList.remove('ring-2','ring-primary/40'), 2000);
+  }
+};
+
+// ── Feed em tempo real ────────────────────────────────────
+function iniciarFeed() {
+  const q = query(collection(db,'posts'), orderBy('criadoEm','desc'));
+  onSnapshot(q, snap => {
+    TODOS_POSTS = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    renderFeed();
+    actualizarWidgets();
+    if (termoPesquisa) renderPesquisaResultados();
+  });
+}
+
+function filtrarEOrdenar(posts) {
+  let lista = posts;
+  // Pesquisa
+  if (termoPesquisa)
+    lista = lista.filter(p =>
+      (p.titulo||'').toLowerCase().includes(termoPesquisa) ||
+      (p.descricao||p.texto||'').toLowerCase().includes(termoPesquisa)
+    );
+  // Ordenação / filtro
+  if (filtroActual === 'populares')
+    return [...lista].sort((a,b) => (b.likes?.length||0)-(a.likes?.length||0));
+  if (filtroActual === 'meus')
+    return lista.filter(p => p.autorUid === CU.uid);
+  if (filtroActual === 'guardados')
+    return lista.filter(p => isSaved(p.id));
+  // recentes — pinned primeiro
+  return [...lista].sort((a,b) => {
+    if (a.pinned && !b.pinned) return -1;
+    if (!a.pinned && b.pinned) return 1;
+    return 0;
+  });
+}
+
+function renderFeed() {
+  const lista = filtrarEOrdenar(TODOS_POSTS);
+
+  // Barra de pesquisa activa no feed
+  const resBar = document.getElementById('pesquisa-resultado');
+  const resLbl = document.getElementById('pesquisa-label');
+  if (termoPesquisa) {
+    resBar?.classList.remove('hidden');
+    if (resLbl) resLbl.textContent = `${lista.length} resultado${lista.length!==1?'s':''} para "${termoPesquisa}"`;
+  } else {
+    resBar?.classList.add('hidden');
+  }
+
+  document.getElementById('feed-contagem').textContent = TODOS_POSTS.length + ' tópico' + (TODOS_POSTS.length!==1?'s':'');
+
+  if (!lista.length) {
+    document.getElementById('feed-lista').innerHTML =
+      `<div class="py-16 flex flex-col items-center gap-3 text-slate-400">
+        <span class="material-symbols-outlined text-5xl">${termoPesquisa?'search_off':'forum'}</span>
+        <p class="text-sm">${
+          termoPesquisa          ? 'Nenhum tópico encontrado.' :
+          filtroActual==='meus'  ? 'Ainda não publicou nada.' :
+          filtroActual==='guardados' ? 'Ainda não guardou nenhum tópico.' :
+          podeEscrever           ? 'Seja o primeiro a publicar.' :
+                                   'Ainda não há tópicos.'
+        }</p>
+      </div>`;
+    return;
+  }
+  document.getElementById('feed-lista').innerHTML = lista.map((p,i) => renderPost(p,i)).join('');
+}
+
+// ── Widgets do painel direito ─────────────────────────────
+function actualizarWidgets() {
+  // Trending (top 5 por likes + comentários)
+  const trending = [...TODOS_POSTS]
+    .sort((a,b) => ((b.likes?.length||0)+(b.comentarios?.length||0)*2) - ((a.likes?.length||0)+(a.comentarios?.length||0)*2))
+    .slice(0,5);
+  document.getElementById('trending-lista').innerHTML = trending.length
+    ? trending.map((p,i) => `
+      <button onclick="scrollParaPost('${p.id}')" class="w-full text-left flex gap-2 items-start p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
+        <span class="text-[10px] font-black text-slate-300 dark:text-slate-600 mt-0.5 w-4 shrink-0">${i+1}</span>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-slate-700 dark:text-slate-200 line-clamp-2 group-hover:text-primary transition-colors">${p.titulo||''}</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">${(p.likes?.length||0)} ♥ · ${(p.comentarios?.length||0)} 💬</p>
+        </div>
+      </button>`).join('')
+    : '<p class="text-xs text-slate-400 italic">Sem tópicos ainda.</p>';
+
+  // Top autores
+  const autoresMap = {};
+  TODOS_POSTS.forEach(p => {
+    const uid = p.autorUid||'';
+    if (!autoresMap[uid]) autoresMap[uid] = { nome:p.autorNome||'?', role:p.autorRole, posts:0, likes:0 };
+    autoresMap[uid].posts++;
+    autoresMap[uid].likes += (p.likes?.length||0);
+  });
+  const topAutores = Object.values(autoresMap).sort((a,b)=>b.posts-a.posts).slice(0,4);
+  document.getElementById('top-autores').innerHTML = topAutores.length
+    ? topAutores.map(a => `
+      <div class="flex items-center gap-2">
+        ${avatarDiv(a.nome, a.role, 'w-7 h-7', 'text-[10px]')}
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold text-slate-700 dark:text-slate-200 truncate">${a.nome}</p>
+          <p class="text-[10px] text-slate-400">${a.posts} tópico${a.posts!==1?'s':''}</p>
+        </div>
+        <span class="text-[10px] font-black text-slate-300">${a.likes} ♥</span>
+      </div>`).join('')
+    : '<p class="text-xs text-slate-400 italic">—</p>';
+
+  // Minhas publicações
+  const meus = TODOS_POSTS.filter(p=>p.autorUid===CU.uid).slice(0,3);
+  document.getElementById('minhas-publicacoes').innerHTML = meus.length
+    ? meus.map(p => `
+      <button onclick="scrollParaPost('${p.id}')"
+        class="w-full text-left p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group">
+        <p class="text-xs font-bold text-slate-700 dark:text-slate-200 line-clamp-1 group-hover:text-primary transition-colors">${p.titulo||'—'}</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">${tempoRel(p.criadoEm)} · ${(p.likes?.length||0)} ♥</p>
+      </button>`).join('')
+    : `<p class="text-xs text-slate-400 italic">${podeEscrever?'Ainda não publicou nada.':'—'}</p>`;
+}
+
+// ── Render post ───────────────────────────────────────────
+function renderPost(p, idx) {
+  const jaGostou = (p.likes||[]).includes(CU.uid);
+  const numLikes = (p.likes||[]).length;
+  const numC     = (p.comentarios||[]).length;
+  const isOwn    = p.autorUid === CU.uid;
+  const podeAp   = isOwn || isAdmin;
+  const delay    = Math.min(idx*0.04, 0.4);
+  const corpo    = p.descricao || p.texto || '';
+
+  // Highlight do texto pesquisado
+  const tituloHtml = termoPesquisa ? highlight(p.titulo||'', termoPesquisa) : (p.titulo||'');
+  const corpoHtml  = termoPesquisa ? highlight(corpo, termoPesquisa) : corpo;
+
+  const pinnedBar = p.pinned
+    ? `<div class="pinned-bar flex items-center gap-1 px-4 py-1.5 text-[10px] font-black text-primary">
+        <span class="material-symbols-outlined text-sm">push_pin</span>FIXADO
+       </div>` : '';
+
+  return `
+<div class="post-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl mb-3 overflow-hidden shadow-sm transition-shadow hover:shadow-md"
+     style="animation-delay:${delay}s" id="post-${p.id}">
+  ${pinnedBar}
+  <div class="px-4 pt-4 pb-3">
+
+    <!-- Cabeçalho -->
+    <div class="flex items-start gap-2.5 mb-3">
+      ${avatarDiv(p.autorNome, p.autorRole)}
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-sm font-bold text-slate-900 dark:text-white">${p.autorNome||'Utilizador'}</span>
+          ${badge(p.autorRole)}
+          <span class="text-[10px] text-slate-400">${tempoRel(p.criadoEm)}</span>
+        </div>
+      </div>
+      <!-- Acções do cabeçalho -->
+      <div class="flex items-center gap-0.5 shrink-0">
+        ${isAdmin ? `<button onclick="togglePinPost('${p.id}',${!!p.pinned})" title="${p.pinned?'Desafixar':'Fixar'}"
+          class="h-7 w-7 flex items-center justify-center rounded-lg transition-colors ${p.pinned?'text-amber-500':'text-slate-300 hover:text-amber-500 hover:bg-amber-50'}">
+          <span class="material-symbols-outlined text-sm">push_pin</span>
+        </button>` : ''}
+        ${podeAp ? `<button onclick="pedirApagar('post','${p.id}','${(p.titulo||'').replace(/'/g,"\\'")}',null)"
+          class="h-7 w-7 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors">
+          <span class="material-symbols-outlined text-sm">delete</span>
+        </button>` : ''}
+      </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <h3 class="text-sm font-black text-slate-900 dark:text-white mb-1 leading-snug">${tituloHtml}</h3>
+    ${corpo ? `<p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap mb-3 line-clamp-3">${corpoHtml}</p>` : '<div class="mb-3"></div>'}
+
+    <!-- Acções -->
+    <div class="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <button id="like-btn-${p.id}" onclick="toggleLike('${p.id}',${jaGostou})"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold transition-all
+               ${jaGostou ? 'bg-red-50 text-red-500' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+        <span class="material-symbols-outlined text-base" id="like-ico-${p.id}"
+          style="${jaGostou ? "font-variation-settings:'FILL' 1" : ''}">favorite</span>
+        <span id="like-count-${p.id}">${numLikes}</span>
+      </button>
+
+      <button onclick="toggleCaixaComentario('${p.id}')" id="coment-btn-${p.id}"
+        class="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+        <span class="material-symbols-outlined text-base">comment</span>
+        <span>${numC}</span>
+      </button>
+
+      <!-- Marcar como lido/guardado -->
+      <button onclick="guardarPost('${p.id}')" id="save-btn-${p.id}"
+        title="Guardar"
+        class="ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold transition-colors ${isSaved(p.id) ? 'text-primary bg-primary/10' : 'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}">
+        <span class="material-symbols-outlined text-base" style="${isSaved(p.id) ? "font-variation-settings:'FILL' 1" : ''}">bookmark</span>
+      </button>
+
+      ${numC > 0 ? `<button onclick="toggleComents('${p.id}')"
+        class="flex items-center gap-0.5 text-[11px] font-bold text-primary hover:underline" id="toggle-coments-${p.id}">
+        <span>${numC} resp.</span>
+        <span class="material-symbols-outlined text-sm" id="toggle-ico-${p.id}">expand_more</span>
+      </button>` : ''}
+    </div>
+  </div>
+
+  <!-- Secção comentários -->
+  <div id="coments-section-${p.id}" class="border-t border-slate-100 dark:border-slate-800 hidden">
+    <div id="caixa-coment-${p.id}" class="hidden px-4 pt-3 pb-2">
+      <div class="flex gap-2.5 items-start">
+        ${avatarDiv(CU.name||CU.email, CU.role, 'w-8 h-8', 'text-[10px]')}
+        <div class="flex-1 flex flex-col gap-1.5">
+          <textarea id="coment-input-${p.id}" maxlength="1000" placeholder="Adicionar comentário..."
+            onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();comentar('${p.id}')}"
+            class="w-full text-sm bg-transparent border-b border-slate-200 dark:border-slate-700 outline-none resize-none placeholder:text-slate-400 text-slate-900 dark:text-white pb-1"></textarea>
+          <div class="flex justify-end gap-1.5">
+            <button onclick="fecharCaixaComentario('${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">Cancelar</button>
+            <button onclick="comentar('${p.id}')"
+              class="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold hover:brightness-110 flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">send</span>Comentar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="coments-lista-${p.id}" class="coments-body px-4 pt-2 pb-3">
+      ${renderComents(p.id, p.comentarios||[])}
+    </div>
+  </div>
+</div>`;
+}
+
+// ── Render comentários ────────────────────────────────────
+function renderComents(postId, coments) {
+  if (!coments.length) return '';
+  return coments.map((c,i) => {
+    const podeAp = c.autorUid === CU.uid || isAdmin;
+    return `
+<div class="coment-item flex gap-2 items-start group" style="animation-delay:${i*.03}s">
+  ${avatarDiv(c.autorNome, c.autorRole, 'w-7 h-7', 'text-[10px]')}
+  <div class="flex-1 min-w-0">
+    <div class="inline-flex flex-wrap items-center gap-1 mb-0.5">
+      <span class="text-xs font-bold text-slate-800 dark:text-slate-200">${c.autorNome||''}</span>
+      ${badge(c.autorRole)}
+      <span class="text-[10px] text-slate-400">${tempoRel(c.criadoEm)}</span>
+    </div>
+    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">${c.texto}</p>
+  </div>
+  ${podeAp ? `<button onclick="pedirApagar('comentario','${postId}','${(c.texto||'').substring(0,30).replace(/'/g,"\\'")}','${c.id}')"
+    class="h-6 w-6 flex items-center justify-center rounded text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors opacity-0 group-hover:opacity-100 shrink-0">
+    <span class="material-symbols-outlined text-sm">close</span>
+  </button>` : ''}
+</div>`;
+  }).join('');
+}
+
+// ── Guardar / bookmark (Firestore) ───────────────────────
+// Colecção: guardados/{uid}/posts/{postId}  →  { postId, guardadoEm }
+const COL_GUARD = (uid) => collection(db, 'guardados', uid, 'posts');
+let   SAVED_IDS = new Set(); // cache local para render rápido
+
+async function carregarGuardados() {
+  try {
+    const snap = await getDocs(COL_GUARD(CU.uid));
+    SAVED_IDS  = new Set(snap.docs.map(d => d.id));
+  } catch(_) {}
+}
+
+function isSaved(id) { return SAVED_IDS.has(id); }
+
+window.guardarPost = async function(postId) {
+  const jaGuardado = isSaved(postId);
+  const ref = doc(db, 'guardados', CU.uid, 'posts', postId);
+  try {
+    if (jaGuardado) {
+      await deleteDoc(ref);
+      SAVED_IDS.delete(postId);
+    } else {
+      await setDoc(ref, { postId, guardadoEm: serverTimestamp() });
+      SAVED_IDS.add(postId);
+    }
+    // Actualiza o botão no post
+    const btn = document.getElementById('save-btn-' + postId);
+    const ico = btn?.querySelector('.material-symbols-outlined');
+    const on  = isSaved(postId);
+    if (btn) btn.className = `ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold transition-colors ${on?'text-primary bg-primary/10':'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+    if (ico) ico.style.fontVariationSettings = on ? "'FILL' 1" : "'FILL' 0";
+    showToast(on ? 'Tópico guardado.' : 'Removido dos guardados.', on ? 'bookmark' : 'bookmark_remove');
+    // Se estamos no filtro guardados, re-renderizar
+    if (filtroActual === 'guardados') renderFeed();
+  } catch(e) { showToast('Erro: ' + e.message, 'error'); }
+};
+
+// ── Publicar tópico ───────────────────────────────────────
+window.publicarTopico = async function() {
+  if (!podeEscrever) return;
+  const titulo    = document.getElementById('novo-titulo').value.trim();
+  const descricao = document.getElementById('novo-texto').value.trim();
+  if (!titulo) { showToast('Escreva um título.', 'error'); return; }
+  const icon = document.getElementById('pub-icon');
+  const txt  = document.getElementById('pub-txt');
+  icon.textContent = 'refresh'; icon.classList.add('animate-spin'); txt.textContent = 'A publicar...';
+  try {
+    await addDoc(collection(db,'posts'), {
+      titulo, descricao,
+      autorUid:  CU.uid   || '',
+      autorNome: CU.name  || CU.email || 'Utilizador',
+      autorRole: CU.role  || 'teacher',
+      likes: [], comentarios: [],
+      pinned:    _pinned,
+      criadoEm: serverTimestamp(),
+    });
+    fecharCriar();
+    showToast('Tópico publicado!', 'check_circle');
+    // Notifica todos os utilizadores excepto o autor do post
+    try {
+      const todosSnap = await getDocs(collection(db,'users'));
+      todosSnap.forEach(d => {
+        if (d.id === CU.uid) return; // não notifica o próprio autor
+        enviarNotif(
+          d.id, 'post',
+          'Novo tópico no fórum',
+          `${CU.name||'Utilizador'}: "${titulo.substring(0,60)}"`
+        );
+      });
+    } catch(e) { console.warn('Erro ao enviar notificações de post:', e.message); }
+  } catch(e) { showToast('Erro: ' + e.message, 'error'); }
+  finally { icon.classList.remove('animate-spin'); icon.textContent='send'; txt.textContent='Publicar'; }
+};
+
+// ── Fixar ────────────────────────────────────────────────
+window.togglePinPost = async function(postId, estavaFixed) {
+  try {
+    await updateDoc(doc(db,'posts',postId), { pinned: !estavaFixed });
+    showToast(!estavaFixed ? 'Fixado.' : 'Desafixado.', 'push_pin');
+  } catch(e) { showToast('Erro: '+e.message,'error'); }
+};
+
+// ── Like ─────────────────────────────────────────────────
+window.toggleLike = async function(postId, jaGostou) {
+  try {
+    const ref = doc(db,'posts',postId);
+    await updateDoc(ref, { likes: jaGostou ? arrayRemove(CU.uid) : arrayUnion(CU.uid) });
+    const snap  = await getDoc(ref);
+    const data  = snap.data() || {};
+    const likes = data.likes || [];
+    const agora = likes.includes(CU.uid);
+    const btn   = document.getElementById('like-btn-' + postId);
+    const ico   = document.getElementById('like-ico-' + postId);
+    const cnt   = document.getElementById('like-count-' + postId);
+    if (cnt) cnt.textContent = likes.length;
+    if (btn) btn.className = `flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold transition-all ${agora?'bg-red-50 text-red-500':'text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
+    if (ico) { ico.style.fontVariationSettings = agora ? "'FILL' 1" : "'FILL' 0"; ico.classList.add('like-pop'); setTimeout(()=>ico.classList.remove('like-pop'),300); }
+    btn?.setAttribute('onclick', `toggleLike('${postId}',${agora})`);
+    if (jaGostou) {
+      // A remover curtida — apagar notificação
+      if (data.autorUid) await apagarNotificacaoPorPost(data.autorUid,'like',postId);
+    } else {
+      // A adicionar curtida — criar notificação
+      if (data.autorUid && data.autorUid!==CU.uid)
+        enviarNotif(data.autorUid,'like',`${CU.name||'Alguém'} curtiu o seu tópico`,`"${(data.titulo||'').substring(0,60)}"`,postId);
+    }
+  } catch(e) { showToast('Erro ao registar gosto.','error'); }
+};
+
+// ── Comentários ──────────────────────────────────────────
+window.toggleCaixaComentario = function(postId) {
+  if (!podeEscrever) { showToast('Só professores e administradores podem comentar.','info'); return; }
+  const caixa   = document.getElementById('caixa-coment-'+postId);
+  const section = document.getElementById('coments-section-'+postId);
+  const lista   = document.getElementById('coments-lista-'+postId);
+  const btn     = document.getElementById('coment-btn-'+postId);
+  const ico     = btn?.querySelector('.material-symbols-outlined');
+
+  const estaAberta = caixa && !caixa.classList.contains('hidden');
+
+  if (estaAberta) {
+    // Fechar — esconde caixa, esconde secção se não há comentários visíveis
+    caixa.classList.add('hidden');
+    const inp = document.getElementById('coment-input-'+postId);
+    if (inp) inp.value = '';
+    if (!lista?.classList.contains('open')) section?.classList.add('hidden');
+    if (ico) { ico.style.fontVariationSettings = "'FILL' 0"; }
+    if (btn) btn.className = btn.className.replace('text-primary bg-primary/10','text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800');
+  } else {
+    // Abrir
+    section?.classList.remove('hidden');
+    caixa?.classList.remove('hidden');
+    lista?.classList.add('open');
+    document.getElementById('coment-input-'+postId)?.focus();
+    if (ico) { ico.style.fontVariationSettings = "'FILL' 1"; }
+    if (btn) btn.className = btn.className.replace('text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800','text-primary bg-primary/10');
+  }
+};
+
+window.abrirCaixaComentario = function(postId) {
+  // Mantido para compatibilidade com chamadas internas
+  const caixa = document.getElementById('caixa-coment-'+postId);
+  if (caixa && !caixa.classList.contains('hidden')) return; // já aberta
+  toggleCaixaComentario(postId);
+};
+window.fecharCaixaComentario = function(postId) {
+  document.getElementById('caixa-coment-'+postId)?.classList.add('hidden');
+  const inp = document.getElementById('coment-input-'+postId);
+  if (inp) inp.value = '';
+};
+window.toggleComents = function(postId) {
+  const section = document.getElementById('coments-section-'+postId);
+  const lista   = document.getElementById('coments-lista-'+postId);
+  const ico     = document.getElementById('toggle-ico-'+postId);
+  if (!section) return;
+  const aberto = lista?.classList.toggle('open');
+  if (aberto) section.classList.remove('hidden');
+  else if (document.getElementById('caixa-coment-'+postId)?.classList.contains('hidden')) section.classList.add('hidden');
+  if (ico) ico.textContent = aberto ? 'expand_less' : 'expand_more';
+};
+
+window.comentar = async function(postId) {
+  if (!podeEscrever) return;
+  const input = document.getElementById('coment-input-'+postId);
+  const texto = input?.value.trim();
+  if (!texto) return;
+  const novoC = { id:crypto.randomUUID(), texto, autorUid:CU.uid||'', autorNome:CU.name||CU.email||'Utilizador', autorRole:CU.role||'teacher', criadoEm:new Date().toISOString() };
+  try {
+    const ref   = doc(db,'posts',postId);
+    await updateDoc(ref, { comentarios: arrayUnion(novoC) });
+    input.value = '';
+    const snap   = await getDoc(ref);
+    const data   = snap.data() || {};
+    const coments = data.comentarios || [];
+    const lista = document.getElementById('coments-lista-'+postId);
+    if (lista) { lista.innerHTML = renderComents(postId, coments); lista.classList.add('open'); }
+    const cnt = document.getElementById('coment-count-'+postId);
+    if (cnt) cnt.textContent = coments.length;
+    document.getElementById('coments-section-'+postId)?.classList.remove('hidden');
+    // Botão "X resp." se ainda não existe
+    const acDiv = document.querySelector(`#post-${postId} .flex.items-center.gap-2.pt-2`);
+    if (acDiv && !document.getElementById('toggle-coments-'+postId) && coments.length>0) {
+      const btn = document.createElement('button');
+      btn.id = 'toggle-coments-'+postId;
+      btn.className = 'flex items-center gap-0.5 text-[11px] font-bold text-primary hover:underline';
+      btn.innerHTML = `<span>${coments.length} resp.</span><span class="material-symbols-outlined text-sm" id="toggle-ico-${postId}">expand_less</span>`;
+      btn.onclick = () => toggleComents(postId);
+      acDiv.appendChild(btn);
+    }
+    if (data.autorUid && data.autorUid!==CU.uid)
+      enviarNotif(data.autorUid,'comentario',`${CU.name||'Alguém'} comentou no seu tópico`,`"${(data.titulo||'').substring(0,40)}": ${texto.substring(0,60)}`,postId);
+  } catch(e) { showToast('Erro: '+e.message,'error'); }
+};
+
+// ── Apagar ────────────────────────────────────────────────
+let _apagarTipo=null, _apagarPostId=null, _apagarComentId=null;
+window.pedirApagar = function(tipo, postId, label, comentId) {
+  _apagarTipo=tipo; _apagarPostId=postId; _apagarComentId=comentId;
+  document.getElementById('modal-apagar-desc').textContent =
+    tipo==='post' ? `Apagar "${label}"?` : `Apagar o comentário "${label.length>=30?label.substring(0,30)+'...':label}"?`;
+  const ov=document.getElementById('modal-apagar-overlay'), bx=document.getElementById('modal-apagar-box');
+  ov.classList.remove('opacity-0','pointer-events-none');
+  setTimeout(()=>bx.classList.remove('opacity-0','scale-95'),10);
+};
+window.fecharModalApagar = function() {
+  document.getElementById('modal-apagar-box').classList.add('opacity-0','scale-95');
+  setTimeout(()=>document.getElementById('modal-apagar-overlay').classList.add('opacity-0','pointer-events-none'),200);
+  _apagarTipo=_apagarPostId=_apagarComentId=null;
+};
+window.confirmarApagar = async function() {
+  const icon=document.getElementById('apagar-icon'), txt=document.getElementById('apagar-txt');
+  icon.textContent='refresh'; icon.classList.add('animate-spin'); txt.textContent='A apagar...';
+  try {
+    if (_apagarTipo==='post') {
+      await deleteDoc(doc(db,'posts',_apagarPostId));
+      document.getElementById('post-'+_apagarPostId)?.remove();
+      showToast('Tópico apagado.','check_circle');
+    } else {
+      const ref   = doc(db,'posts',_apagarPostId);
+      const snap  = await getDoc(ref);
+      const postData = snap.data() || {};
+      const sem   = (postData.comentarios||[]).filter(c=>c.id!==_apagarComentId);
+      await updateDoc(ref,{comentarios:sem});
+      // Apagar notificação de comentário
+      if (postData.autorUid) await apagarNotificacaoPorPost(postData.autorUid,'comentario',_apagarPostId);
+      const lista = document.getElementById('coments-lista-'+_apagarPostId);
+      if (lista) lista.innerHTML = renderComents(_apagarPostId, sem);
+      const cnt = document.getElementById('coment-count-'+_apagarPostId);
+      if (cnt) cnt.textContent = sem.length;
+      showToast('Comentário apagado.','check_circle');
+    }
+    fecharModalApagar();
+  } catch(e) { showToast('Erro: '+e.message,'error'); }
+  finally { icon.classList.remove('animate-spin'); icon.textContent='delete'; txt.textContent='Apagar'; }
+};
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') fecharModalApagar(); });
+document.getElementById('modal-apagar-overlay').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modal-apagar-overlay')) fecharModalApagar();
+});
+
+// ── Notificações ──────────────────────────────────────────
+async function enviarNotif(uid, tipo, titulo, corpo, postId) {
+  if (!uid || uid === CU.uid) return;
+  try {
+    const doc_data = { tipo, titulo, corpo, lida: false, criadoEm: serverTimestamp() };
+    if (postId) doc_data.postId = postId;
+    await addDoc(collection(db, 'notificacoes', uid, 'items'), doc_data);
+  } catch(e) { console.warn(`Erro ao notificar uid ${uid}:`, e.code, e.message); }
+}
+
+// Apagar notificação por tipo e postId (chamado de feed.html)
+async function apagarNotificacaoPorPost(uid, tipo, postId) {
+  if (!uid || !postId) return;
+  try {
+    const q = query(
+      collection(db,'notificacoes',uid,'items'),
+      where('tipo','==',tipo),
+      where('postId','==',postId)
+    );
+    const snap = await getDocs(q);
+    const batch = writeBatch(db);
+    snap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  } catch(e) { console.warn('Delete notif error:', e.message); }
+}
+
+// ── Toast ─────────────────────────────────────────────────
+window.showToast = function(msg, icon='check_circle') {
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=icon;
+  t.classList.remove('opacity-0','translate-y-4','pointer-events-none');
+  t.classList.add('opacity-100','translate-y-0');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>{ t.classList.add('opacity-0','translate-y-4','pointer-events-none'); t.classList.remove('opacity-100','translate-y-0'); },3500);
+};
+
+// ── Scroll para post por URL (?post=id) ───────────────────
+function checkPostUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const pid = params.get('post');
+  if (pid) setTimeout(() => scrollParaPost(pid), 800);
+}
+
+// ── Init ─────────────────────────────────────────────────
+if (podeEscrever) {
+  document.getElementById('box-criar').classList.remove('hidden');
+  initCriarAvatares();
+}
+// Alunos não criam posts — esconder aba "Os meus"
+if (CU.role === 'student') {
+  document.getElementById('btn-filtro-meus')?.classList.add('hidden');
+}
+carregarGuardados().then(() => iniciarFeed());
+checkPostUrl();
+</script>
+</body>
+</html>

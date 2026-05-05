@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>D-ESMC — Configurar Horários & Turmas no Firestore</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --green:      #22c55e;
+    --green-dark: #16a34a;
+    --green-dim:  #14532d;
+    --bg:         #0a0f0a;
+    --bg2:        #0f1710;
+    --bg3:        #172217;
+    --card:       #111c11;
+    --border:     #1e3a1e;
+    --border2:    #2d5a2d;
+    --text:       #e8f5e8;
+    --muted:      #6b9e6b;
+    --accent:     #4ade80;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34,197,94,.12) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(34,197,94,.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(34,197,94,.03) 40px);
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 2rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    background: rgba(10,15,10,.92);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo-badge {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .9rem; color: #fff;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 1.1rem; font-weight: 800; color: var(--text); }
+  header p  { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+  .step-pills {
+    margin-left: auto;
+    display: flex; gap: .5rem;
+  }
+  .step-pill {
+    padding: .3rem .8rem;
+    border-radius: 99px;
+    font-size: .7rem; font-weight: 700;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .step-pill.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 2rem; }
+
+  /* ── STEPS ── */
+  .step { display: none; animation: fadeIn .3s ease; }
+  .step.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── SECÇÃO ── */
+  .section-title {
+    font-size: 1.4rem; font-weight: 800;
+    color: var(--accent);
+    margin-bottom: .4rem;
+  }
+  .section-sub {
+    font-size: .85rem; color: var(--muted);
+    margin-bottom: 1.8rem; line-height: 1.6;
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .card-title {
+    font-size: .8rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    color: var(--green);
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .card-title svg { width: 16px; height: 16px; }
+
+  /* ── FORM ── */
+  .field-group { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+  .field-group:last-child { margin-bottom: 0; }
+  label { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  input, select {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: .85rem;
+    padding: .6rem .9rem;
+    outline: none;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus { border-color: var(--green); }
+  input::placeholder { color: var(--muted); opacity: .6; }
+  select option { background: var(--bg2); }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+  /* ── AULAS ── */
+  .aula-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.1rem;
+    margin-bottom: .8rem;
+    position: relative;
+  }
+  .aula-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: .8rem;
+  }
+  .aula-num {
+    font-size: .7rem; font-weight: 700;
+    color: var(--green);
+    background: rgba(34,197,94,.12);
+    padding: .2rem .6rem; border-radius: 99px;
+    text-transform: uppercase; letter-spacing: .08em;
+  }
+  .btn-remove {
+    background: rgba(239,68,68,.12);
+    border: none; cursor: pointer;
+    color: #f87171; border-radius: 6px;
+    padding: .25rem .5rem; font-size: .75rem;
+    transition: background .2s;
+  }
+  .btn-remove:hover { background: rgba(239,68,68,.25); }
+
+  /* ── BOTÕES ── */
+  .btn {
+    padding: .65rem 1.4rem;
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700; font-size: .85rem;
+    cursor: pointer; border: none;
+    transition: all .2s;
+    display: inline-flex; align-items: center; gap: .5rem;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(34,197,94,.25);
+  }
+  .btn-primary:hover { brightness: 1.1; transform: translateY(-1px); box-shadow: 0 6px 24px rgba(34,197,94,.35); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--muted);
+  }
+  .btn-outline:hover { border-color: var(--green); color: var(--green); }
+  .btn-ghost {
+    background: rgba(34,197,94,.08);
+    border: 1px dashed var(--border2);
+    color: var(--green);
+    width: 100%;
+    justify-content: center;
+    margin-top: .5rem;
+  }
+  .btn-ghost:hover { background: rgba(34,197,94,.15); border-color: var(--green); }
+
+  .btn-row { display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+  /* ── OUTPUT JSON ── */
+  .json-output {
+    background: #050a05;
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 1.2rem 1.4rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: .78rem;
+    line-height: 1.7;
+    color: #86efac;
+    white-space: pre;
+    overflow-x: auto;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+  .json-key    { color: #67e8f9; }
+  .json-str    { color: #86efac; }
+  .json-num    { color: #fbbf24; }
+  .json-bool   { color: #f472b6; }
+  .json-null   { color: #94a3b8; }
+
+  /* ── INSTRUCÇÕES ── */
+  .step-list { list-style: none; counter-reset: steps; }
+  .step-list li {
+    counter-increment: steps;
+    padding: 1rem 1rem 1rem 3.5rem;
+    position: relative;
+    border-left: 2px solid var(--border2);
+    margin-bottom: .8rem;
+    font-size: .88rem; line-height: 1.6;
+    color: var(--text);
+  }
+  .step-list li::before {
+    content: counter(steps);
+    position: absolute; left: -1px; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px; height: 28px;
+    background: var(--green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .75rem; color: #fff;
+  }
+  .step-list li strong { color: var(--accent); }
+
+  .code-inline {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(34,197,94,.1);
+    border: 1px solid var(--border2);
+    padding: .1rem .4rem;
+    border-radius: 4px;
+    font-size: .8em;
+    color: var(--accent);
+  }
+
+  /* ── ALERTA ── */
+  .alert {
+    border-radius: 10px;
+    padding: .9rem 1.1rem;
+    font-size: .82rem; line-height: 1.6;
+    display: flex; gap: .7rem;
+    margin-bottom: 1.2rem;
+  }
+  .alert-info    { background: rgba(34,197,94,.08);  border: 1px solid rgba(34,197,94,.2); color: #86efac; }
+  .alert-warn    { background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.2); color: #fcd34d; }
+  .alert-icon    { font-size: 1.1rem; flex-shrink: 0; margin-top: .05rem; }
+
+  /* ── COPY BTN ── */
+  .copy-wrap { position: relative; }
+  .btn-copy {
+    position: absolute; top: .6rem; right: .6rem;
+    background: rgba(34,197,94,.15);
+    border: 1px solid var(--border2);
+    border-radius: 7px; cursor: pointer;
+    color: var(--green); font-size: .72rem; font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    padding: .3rem .7rem;
+    transition: all .2s;
+  }
+  .btn-copy:hover { background: rgba(34,197,94,.3); }
+  .btn-copy.copied { color: #fff; background: var(--green); }
+
+  /* ── TABELA RESUMO ── */
+  .schema-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .schema-table th {
+    background: rgba(34,197,94,.08);
+    padding: .6rem .9rem;
+    text-align: left;
+    font-size: .7rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border2);
+  }
+  .schema-table td {
+    padding: .65rem .9rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .schema-table tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    padding: .15rem .5rem;
+    border-radius: 5px;
+    font-size: .72rem; font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .tag-string  { background: rgba(134,239,172,.1); color: #86efac; }
+  .tag-array   { background: rgba(251,191,36,.1);  color: #fcd34d; }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .row, .row3 { grid-template-columns: 1fr; }
+    .step-pills  { display: none; }
+    .container   { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">D</div>
+  <div>
+    <h1>D-ESMC — Setup de Horários & Turmas</h1>
+    <p>Ferramenta para configurar as colecções <span style="color:var(--accent);font-family:'JetBrains Mono',monospace">horario</span> e <span style="color:var(--accent);font-family:'JetBrains Mono',monospace">turmas</span> no Firestore</p>
+  </div>
+  <div class="step-pills">
+    <div class="step-pill active" onclick="goStep(1)" id="pill-1">1 · Estrutura</div>
+    <div class="step-pill" onclick="goStep(2)" id="pill-2">2 · Criar Horário</div>
+    <div class="step-pill" onclick="goStep(3)" id="pill-3">3 · Criar Turma</div>
+    <div class="step-pill" onclick="goStep(4)" id="pill-4">4 · Instruções</div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ══ PASSO 1 — ESTRUTURA ══ -->
+  <div class="step visible" id="step-1">
+    <div class="progress-bar"><div class="progress-fill" style="width:33%"></div></div>
+
+    <p class="section-title">Estrutura da Colecção</p>
+    <p class="section-sub">
+      A colecção <code class="code-inline">horario</code> no Firestore segue esta estrutura exacta.
+      Cada documento representa uma turma. O <strong>ID do documento</strong> deve ser o nome da turma
+      sem caracteres especiais (ex: <code class="code-inline">12A</code>, <code class="code-inline">11B</code>).
+    </p>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Schema — horario/{turmaId}
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr>
+            <th>Campo</th><th>Tipo</th><th>Exemplo</th><th>Obrigatório</th><th>Notas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="code-inline">turma</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">12ºA</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Nome legível exibido no portal. Pode ter º, ª.</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">aulas</code></td>
+            <td><span class="tag tag-array">array</span></td>
+            <td style="color:var(--muted)">[{…}, {…}]</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Lista de aulas da semana. Ver sub-campos abaixo.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        Sub-campos de cada aula em <code class="code-inline" style="text-transform:none">aulas[]</code>
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr>
+            <th>Campo</th><th>Tipo</th><th>Valores aceites</th><th>Exemplo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="code-inline">dia</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Segunda · Terça · Quarta · Quinta · Sexta</td>
+            <td style="color:var(--muted)">"Segunda"</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">hora</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Formato HH:MM – HH:MM</td>
+            <td style="color:var(--muted)">"08:30 – 10:00"</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">disciplina</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Nome da disciplina</td>
+            <td style="color:var(--muted)">"Matemática A"</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">sala</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Referência da sala</td>
+            <td style="color:var(--muted)">"Sala 14"</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">professor</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Nome <strong>exacto</strong> como registado na conta</td>
+            <td style="color:var(--muted)">"Prof. Silva"</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">estado</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">CONCLUÍDA · A DECORRER · PRÓXIMA</td>
+            <td style="color:var(--muted)">"PRÓXIMA"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="alert alert-warn">
+      <span class="alert-icon">⚠️</span>
+      <div>
+        O campo <strong>professor</strong> deve conter o nome <em>exactamente igual</em> ao registado na conta do professor no portal.
+        É esse valor que o sistema usa para filtrar "As Minhas Turmas" quando um professor entra na página info.html.
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">ℹ️</span>
+      <div>
+        O <strong>ID do documento</strong> no Firestore deve ser o nome da turma <em>sem</em> caracteres especiais:
+        <code class="code-inline">12A</code> e não <code class="code-inline">12ºA</code>.
+        O portal normaliza automaticamente a turma do aluno ao fazer a pesquisa.
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">🕐</span>
+      <div>
+        O campo <strong>estado</strong> (CONCLUÍDA / A DECORRER / PRÓXIMA) <strong>não precisa de ser guardado</strong> no Firestore.
+        O portal calcula-o automaticamente com base na hora e dia real do dispositivo do utilizador. Pode ignorá-lo completamente ao criar os documentos.
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goStep(2)">
+        Criar Horário →
+      </button>
+      <button class="btn btn-outline" onclick="goStep(3)">
+        Criar Turma →
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ PASSO 2 — FORMULÁRIO ══ -->
+  <div class="step" id="step-2">
+    <div class="progress-bar"><div class="progress-fill" style="width:50%"></div></div>
+
+    <p class="section-title">Criar Documento de Horário</p>
+    <p class="section-sub">
+      Preencha os dados da turma e das aulas. O estado (CONCLUÍDA / A DECORRER / PRÓXIMA) é calculado automaticamente
+      pelo portal — não precisa de o inserir aqui.
+    </p>
+
+    <!-- Info da turma -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Informação da Turma
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>ID do documento (sem caracteres especiais)</label>
+          <input id="f-turma-id" type="text" placeholder="ex: 12A" oninput="syncTurmaId()" maxlength="10"/>
+        </div>
+        <div class="field-group">
+          <label>Nome legível da turma</label>
+          <input id="f-turma-nome" type="text" placeholder="ex: 12ºA" oninput="gerarJSON()"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Aulas -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Aulas
+      </div>
+      <div id="aulas-container"></div>
+      <button class="btn btn-ghost" onclick="adicionarAula()">
+        + Adicionar Aula
+      </button>
+    </div>
+
+    <!-- Output -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+        JSON Gerado — pronto para o Firestore
+      </div>
+      <div class="alert alert-info" style="margin-bottom:1rem">
+        <span class="alert-icon">💡</span>
+        <div>
+          Copie este JSON. No Firestore Console, crie o documento com o ID indicado e use
+          <strong>"Import JSON"</strong> ou insira os campos manualmente conforme a estrutura gerada.
+        </div>
+      </div>
+      <div class="copy-wrap">
+        <div class="json-output" id="json-output">Preencha os campos acima para gerar o JSON…</div>
+        <button class="btn-copy" id="btn-copy" onclick="copiarJSON()">Copiar</button>
+      </div>
+      <div id="doc-id-label" style="margin-top:.8rem;font-size:.78rem;color:var(--muted)">
+        ID do documento: <span id="doc-id-val" style="color:var(--accent);font-family:'JetBrains Mono',monospace">—</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(1)">← Voltar</button>
+      <button class="btn btn-outline" onclick="limparForm()">Limpar</button>
+      <button class="btn btn-primary" onclick="goStep(3)">Criar Turma →</button>
+    </div>
+  </div>
+
+  <!-- ══ PASSO 3 — CRIAR TURMA ══ -->
+  <div class="step" id="step-3">
+    <div class="progress-bar"><div class="progress-fill" style="width:75%"></div></div>
+
+    <p class="section-title">Criar Documento de Turma</p>
+    <p class="section-sub">
+      A colecção <code class="code-inline">turmas</code> guarda a lista oficial de turmas da escola.
+      É usada pelo portal para preencher o selector de turma no registo e no painel do admin.
+      Cada documento representa uma turma e o seu <strong>ID deve coincidir</strong> com o ID usado
+      na colecção <code class="code-inline">horario</code>.
+    </p>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">🔗</span>
+      <div>
+        As duas colecções são complementares: <code class="code-inline">turmas</code> define <em>quais turmas existem</em>
+        e <code class="code-inline">horario</code> define <em>as aulas de cada turma</em>.
+        O ID do documento deve ser o mesmo nas duas (ex: <code class="code-inline">12A</code>).
+      </div>
+    </div>
+
+    <!-- Schema turmas -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+        Schema — turmas/{turmaId}
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Campo</th><th>Tipo</th><th>Exemplo</th><th>Obrigatório</th><th>Notas</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code class="code-inline">id</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">12A</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Igual ao ID do documento. Sem º, ª ou espaços.</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">nome</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">12ºA</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Nome legível exibido no portal (pode ter º).</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">ano</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">12</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Ano de escolaridade. Usado para agrupar turmas.</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">letra</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">A</td>
+            <td style="color:#4ade80">✅ Sim</td>
+            <td style="color:var(--muted)">Letra identificadora da turma.</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">curso</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">Ciências e Tecnologias</td>
+            <td style="color:var(--muted)">❌ Opcional</td>
+            <td style="color:var(--muted)">Nome do curso ou área de estudos.</td>
+          </tr>
+          <tr>
+            <td><code class="code-inline">anoLetivo</code></td>
+            <td><span class="tag tag-string">string</span></td>
+            <td style="color:var(--muted)">2025/2026</td>
+            <td style="color:var(--muted)">❌ Opcional</td>
+            <td style="color:var(--muted)">Ano lectivo para histórico.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Formulário turma -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Dados da Turma
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>ID do documento (sem caracteres especiais)</label>
+          <input id="t-id" type="text" placeholder="ex: 12A" oninput="syncTurmaDocId()" maxlength="10"/>
+        </div>
+        <div class="field-group">
+          <label>Nome legível</label>
+          <input id="t-nome" type="text" placeholder="ex: 12ºA" oninput="gerarJSONTurma()"/>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field-group">
+          <label>Ano de escolaridade</label>
+          <select id="t-ano" onchange="gerarJSONTurma()">
+            <option value="">— Seleccionar —</option>
+            <option value="10">10º Ano</option>
+            <option value="11">11º Ano</option>
+            <option value="12">12º Ano</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Letra da turma</label>
+          <select id="t-letra" onchange="gerarJSONTurma()">
+            <option value="">— Seleccionar —</option>
+            <option>A</option><option>B</option><option>C</option><option>D</option><option>E</option>
+            <option>F</option><option>G</option><option>H</option><option>I</option><option>J</option>
+            <option>K</option><option>L</option><option>M</option><option>N</option><option>O</option>
+            <option>P</option><option>Q</option><option>R</option><option>S</option><option>T</option>
+            <option>U</option><option>V</option><option>W</option><option>X</option><option>Y</option>
+            <option>Z</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Ano lectivo</label>
+          <input id="t-ano-letivo" type="text" placeholder="ex: 2025/2026" value="2025/2026" oninput="gerarJSONTurma()"/>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Curso / Área (opcional)</label>
+        <input id="t-curso" type="text" placeholder="ex: Ciências e Tecnologias" oninput="gerarJSONTurma()"/>
+      </div>
+    </div>
+
+    <!-- Output turma -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16,18 22,12 16,6"/><polyline points="8,6 2,12 8,18"/></svg>
+        JSON Gerado — colecção turmas
+      </div>
+      <div class="copy-wrap">
+        <div class="json-output" id="json-output-turma">Preencha os campos acima para gerar o JSON…</div>
+        <button class="btn-copy" id="btn-copy-turma" onclick="copiarJSONTurma()">Copiar</button>
+      </div>
+      <div style="margin-top:.8rem;font-size:.78rem;color:var(--muted)">
+        ID do documento: <span id="t-doc-id-val" style="color:var(--accent);font-family:'JetBrains Mono',monospace">—</span>
+      </div>
+    </div>
+
+    <!-- Gerador em massa -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/></svg>
+        Gerar todas as turmas de uma vez
+      </div>
+      <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6">
+        Seleccione os anos e letras desejados para gerar o JSON de todas as turmas de uma só vez.
+      </p>
+      <div class="row">
+        <div class="field-group">
+          <label>Anos</label>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:.4rem;text-transform:none;font-size:.85rem;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="chk-10" value="10" onchange="gerarTodoJSON()" style="width:auto;padding:0;background:none;border:none"/> 10º
+            </label>
+            <label style="display:flex;align-items:center;gap:.4rem;text-transform:none;font-size:.85rem;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="chk-11" value="11" onchange="gerarTodoJSON()" style="width:auto;padding:0;background:none;border:none"/> 11º
+            </label>
+            <label style="display:flex;align-items:center;gap:.4rem;text-transform:none;font-size:.85rem;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="chk-12" value="12" checked onchange="gerarTodoJSON()" style="width:auto;padding:0;background:none;border:none"/> 12º
+            </label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Letras</label>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            ${['A','B','C','D','E'].map(l => `
+            <label style="display:flex;align-items:center;gap:.4rem;text-transform:none;font-size:.85rem;color:var(--text);cursor:pointer">
+              <input type="checkbox" id="chk-letra-${l}" value="${l}" ${['A','B','C'].includes(l)?'checked':''} onchange="gerarTodoJSON()" style="width:auto;padding:0;background:none;border:none"/> ${l}
+            </label>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Curso (aplicado a todas)</label>
+        <input id="t-curso-bulk" type="text" placeholder="ex: Ciências e Tecnologias" oninput="gerarTodoJSON()"/>
+      </div>
+      <div class="copy-wrap" style="margin-top:.8rem">
+        <div class="json-output" id="json-output-bulk" style="max-height:300px">Active os checkboxes para gerar…</div>
+        <button class="btn-copy" id="btn-copy-bulk" onclick="copiarJSONBulk()">Copiar tudo</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(2)">← Voltar</button>
+      <button class="btn btn-primary" onclick="goStep(4)">Ver instruções →</button>
+    </div>
+  </div>
+
+  <!-- ══ PASSO 4 — INSTRUÇÕES ══ -->
+  <div class="step" id="step-4">
+    <div class="progress-bar"><div class="progress-fill" style="width:100%"></div></div>
+
+    <p class="section-title">Instruções — Firestore Console</p>
+    <p class="section-sub">
+      Siga estes passos para criar os documentos nas duas colecções. Comece pela <code class="code-inline">turmas</code>
+      e depois crie os horários na colecção <code class="code-inline">horario</code>.
+    </p>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Colecção turmas
+      </div>
+      <ol class="step-list">
+        <li>Aceder a <strong>console.firebase.google.com</strong> → projecto <code class="code-inline">d-esmc</code></li>
+        <li>Ir a <strong>Build → Firestore Database</strong></li>
+        <li>Clicar em <strong>"+ Start collection"</strong> → ID: <code class="code-inline">turmas</code></li>
+        <li>No <strong>Document ID</strong> digitar o ID da turma (ex: <code class="code-inline">12A</code>)</li>
+        <li>Adicionar os campos: <code class="code-inline">id</code>, <code class="code-inline">nome</code>, <code class="code-inline">ano</code>, <code class="code-inline">letra</code>, <code class="code-inline">curso</code>, <code class="code-inline">anoLetivo</code> — todos do tipo <strong>string</strong></li>
+        <li>Clicar em <strong>Save</strong></li>
+        <li>Para mais turmas: clicar em <strong>"+ Add document"</strong> e repetir os passos 4–6</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Colecção horario
+      </div>
+      <ol class="step-list">
+        <li>Na lista de colecções, clicar em <strong>"+ Start collection"</strong> → ID: <code class="code-inline">horario</code></li>
+        <li>No <strong>Document ID</strong> digitar o mesmo ID da turma (ex: <code class="code-inline">12A</code>)</li>
+        <li>Adicionar campo: <code class="code-inline">turma</code> → string → <code class="code-inline">12ºA</code></li>
+        <li>Adicionar campo: <code class="code-inline">aulas</code> → tipo <strong>array</strong></li>
+        <li>Para cada aula, adicionar um item do tipo <strong>map</strong> com os campos: <code class="code-inline">dia</code>, <code class="code-inline">hora</code>, <code class="code-inline">disciplina</code>, <code class="code-inline">sala</code>, <code class="code-inline">professor</code></li>
+        <li><strong>Não adicionar o campo estado</strong> — é calculado automaticamente pelo portal</li>
+        <li>Clicar <strong>Save</strong> e repetir para cada turma</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+        Como o estado é calculado automaticamente
+      </div>
+      <table class="schema-table">
+        <thead>
+          <tr><th>Estado</th><th>Condição</th><th>Visual no portal</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span style="background:rgba(34,197,94,.15);color:#4ade80;padding:.2rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700">PRÓXIMA</span></td>
+            <td style="color:var(--muted)">Aula de hoje com hora de início no futuro, ou aula de um dia da semana ainda por vir</td>
+            <td style="color:var(--muted)">Badge cinzento</td>
+          </tr>
+          <tr>
+            <td><span style="background:rgba(34,197,94,.9);color:#fff;padding:.2rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700">A DECORRER</span></td>
+            <td style="color:var(--muted)">Aula de hoje e a hora actual está entre o início e o fim</td>
+            <td style="color:var(--muted)">Badge verde + linha destacada</td>
+          </tr>
+          <tr>
+            <td><span style="background:rgba(74,222,128,.1);color:#86efac;padding:.2rem .6rem;border-radius:99px;font-size:.75rem;font-weight:700">CONCLUÍDA</span></td>
+            <td style="color:var(--muted)">Aula de hoje com hora de fim no passado, ou aula de um dia já passado da semana</td>
+            <td style="color:var(--muted)">Badge verde claro</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.8rem">
+        O estado actualiza-se automaticamente a cada minuto sem necessidade de recarregar a página.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22,4 12,14.01 9,11.01"/></svg>
+        Turmas sugeridas para criar
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem" id="turmas-sugeridas"></div>
+      <p style="font-size:.75rem;color:var(--muted);margin-top:.8rem">
+        Clique numa turma para pré-preencher o formulário do Passo 2 e gerar o JSON base.
+      </p>
+    </div>
+
+    <div class="alert alert-warn">
+      <span class="alert-icon">⚠️</span>
+      <div>
+        O campo <strong>professor</strong> em cada aula deve ter o nome <em>exactamente igual</em>
+        ao que o professor usou ao registar a conta no portal. Caso contrário, o filtro
+        "As Minhas Turmas" não funcionará.
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="goStep(3)">← Voltar</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── TURMAS SUGERIDAS ────────────────────────────────────────
+const TURMAS = [
+  { id:'10A', nome:'10ºA' }, { id:'10B', nome:'10ºB' }, { id:'10C', nome:'10ºC' },
+  { id:'11A', nome:'11ºA' }, { id:'11B', nome:'11ºB' }, { id:'11C', nome:'11ºC' },
+  { id:'12A', nome:'12ºA' }, { id:'12B', nome:'12ºB' }, { id:'12C', nome:'12ºC' },
+];
+
+const DIAS_OPCOES = ['Segunda','Terça','Quarta','Quinta','Sexta'];
+let aulaCount = 0;
+
+// ── DATAS REAIS DA SEMANA (dispositivo) ─────────────────────
+const MESES_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+function datasSemannaActual() {
+  // Retorna { Segunda: "10 Mar", Terça: "11 Mar", … } com base no dispositivo
+  const hoje     = new Date();
+  const diaSem   = hoje.getDay() === 0 ? 6 : hoje.getDay() - 1; // 0=Seg…4=Sex
+  const seg      = new Date(hoje);
+  seg.setDate(hoje.getDate() - diaSem);
+  return DIAS_OPCOES.reduce((acc, nome, i) => {
+    const d = new Date(seg);
+    d.setDate(seg.getDate() + i);
+    acc[nome] = `${d.getDate()} ${MESES_PT[d.getMonth()]}`;
+    return acc;
+  }, {});
+}
+
+// Slots de hora comuns em horários escolares portugueses
+const SLOTS_HORA = [
+  '08:00 – 08:45',
+  '08:45 – 09:30',
+  '09:45 – 10:30',
+  '10:30 – 11:15',
+  '11:30 – 12:15',
+  '12:15 – 13:00',
+  '13:30 – 14:15',
+  '14:15 – 15:00',
+  '15:15 – 16:00',
+  '16:00 – 16:45',
+  '17:00 – 17:45',
+  '17:45 – 18:30',
+];
+
+// ── NAVEGAÇÃO ───────────────────────────────────────────────
+function goStep(n) {
+  document.querySelectorAll('.step').forEach((s,i) => {
+    s.classList.toggle('visible', i+1 === n);
+  });
+  document.querySelectorAll('.step-pill').forEach((p,i) => {
+    p.classList.toggle('active', i+1 === n);
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── SYNC TURMA ID (horário) ──────────────────────────────────
+function syncTurmaId() {
+  const raw = document.getElementById('f-turma-id').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  document.getElementById('f-turma-id').value = raw;
+  const nomeField = document.getElementById('f-turma-nome');
+  if (!nomeField.value) {
+    const match = raw.match(/^(\d+)([A-Z])$/);
+    if (match) nomeField.value = `${match[1]}º${match[2]}`;
+  }
+  document.getElementById('doc-id-val').textContent = raw || '—';
+  gerarJSON();
+}
+
+// ── ADICIONAR AULA (dia c/ data real + select de hora) ──────
+function adicionarAula(dados) {
+  aulaCount++;
+  const id    = aulaCount;
+  const d     = dados || {};
+  const datas = datasSemannaActual();
+
+  const diasOpts = DIAS_OPCOES.map(dia =>
+    `<option value="${dia}" ${dia === (d.dia||'Segunda') ? 'selected' : ''}>${dia} — ${datas[dia]}</option>`
+  ).join('');
+
+  const horaOpts = SLOTS_HORA.map(s =>
+    `<option value="${s}" ${s === (d.hora||SLOTS_HORA[0]) ? 'selected' : ''}>${s}</option>`
+  ).join('');
+
+  const div = document.createElement('div');
+  div.className = 'aula-card';
+  div.id = `aula-${id}`;
+  div.innerHTML = `
+    <div class="aula-header">
+      <span class="aula-num">Aula ${id}</span>
+      <button class="btn-remove" onclick="removerAula(${id})">✕ Remover</button>
+    </div>
+    <div class="row">
+      <div class="field-group">
+        <label>Dia</label>
+        <select onchange="gerarJSON()" id="a${id}-dia">${diasOpts}</select>
+      </div>
+      <div class="field-group">
+        <label>Hora</label>
+        <select onchange="gerarJSON()" id="a${id}-hora">${horaOpts}</select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field-group">
+        <label>Disciplina</label>
+        <input id="a${id}-disciplina" type="text" placeholder="ex: Matemática A" value="${d.disciplina||''}" oninput="gerarJSON()"/>
+      </div>
+      <div class="field-group">
+        <label>Sala</label>
+        <input id="a${id}-sala" type="text" placeholder="ex: Sala 14" value="${d.sala||''}" oninput="gerarJSON()"/>
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Professor (nome exacto da conta)</label>
+      <input id="a${id}-professor" type="text" placeholder="ex: Prof. Silva" value="${d.professor||''}" oninput="gerarJSON()"/>
+    </div>
+    <div style="margin-top:.5rem;padding:.5rem .7rem;background:rgba(34,197,94,.06);border-radius:7px;border:1px dashed var(--border2)">
+      <span style="font-size:.72rem;color:var(--muted)">🕐 Estado calculado automaticamente pelo portal com base na hora do dispositivo</span>
+    </div>`;
+  document.getElementById('aulas-container').appendChild(div);
+  gerarJSON();
+}
+
+function removerAula(id) {
+  const el = document.getElementById(`aula-${id}`);
+  if (el) { el.remove(); gerarJSON(); }
+}
+
+// ── GERAR JSON (horário) ─────────────────────────────────────
+function gerarJSON() {
+  const turmaId   = document.getElementById('f-turma-id').value.trim();
+  const turmaNome = document.getElementById('f-turma-nome').value.trim();
+  document.getElementById('doc-id-val').textContent = turmaId || '—';
+
+  const aulas = [];
+  document.querySelectorAll('.aula-card').forEach(card => {
+    const n = card.id.replace('aula-','');
+    aulas.push({
+      dia:        document.getElementById(`a${n}-dia`)?.value        || '',
+      hora:       document.getElementById(`a${n}-hora`)?.value       || '',
+      disciplina: document.getElementById(`a${n}-disciplina`)?.value || '',
+      sala:       document.getElementById(`a${n}-sala`)?.value       || '',
+      professor:  document.getElementById(`a${n}-professor`)?.value  || '',
+    });
+  });
+
+  if (!turmaId && !turmaNome && !aulas.length) {
+    document.getElementById('json-output').textContent = 'Preencha os campos acima para gerar o JSON…';
+    return;
+  }
+  const obj = { turma: turmaNome || turmaId, aulas };
+  document.getElementById('json-output').innerHTML = syntaxHL(JSON.stringify(obj, null, 2));
+}
+
+// ── SYNC TURMA DOC ID (colecção turmas) ─────────────────────
+function syncTurmaDocId() {
+  const raw = document.getElementById('t-id').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  document.getElementById('t-id').value = raw;
+  // Auto-preencher nome, ano e letra
+  const match = raw.match(/^(\d+)([A-Z])$/);
+  if (match) {
+    if (!document.getElementById('t-nome').value)
+      document.getElementById('t-nome').value = `${match[1]}º${match[2]}`;
+    if (!document.getElementById('t-ano').value)
+      document.getElementById('t-ano').value = match[1];
+    if (!document.getElementById('t-letra').value)
+      document.getElementById('t-letra').value = match[2];
+  }
+  document.getElementById('t-doc-id-val').textContent = raw || '—';
+  gerarJSONTurma();
+}
+
+// ── GERAR JSON (turma) ───────────────────────────────────────
+function gerarJSONTurma() {
+  const id        = document.getElementById('t-id').value.trim();
+  const nome      = document.getElementById('t-nome').value.trim();
+  const ano       = document.getElementById('t-ano').value;
+  const letra     = document.getElementById('t-letra').value;
+  const curso     = document.getElementById('t-curso').value.trim();
+  const anoLetivo = document.getElementById('t-ano-letivo').value.trim();
+  document.getElementById('t-doc-id-val').textContent = id || '—';
+  if (!id && !nome) {
+    document.getElementById('json-output-turma').textContent = 'Preencha os campos acima para gerar o JSON…';
+    return;
+  }
+  const obj = { id, nome: nome||id, ano, letra, ...(curso && { curso }), ...(anoLetivo && { anoLetivo }) };
+  document.getElementById('json-output-turma').innerHTML = syntaxHL(JSON.stringify(obj, null, 2));
+}
+
+// ── GERAR JSON BULK (todas as turmas) ────────────────────────
+function gerarTodoJSON() {
+  const anos   = ['10','11','12'].filter(a => document.getElementById(`chk-${a}`)?.checked);
+  const letras = ['A','B','C','D','E'].filter(l => document.getElementById(`chk-letra-${l}`)?.checked);
+  const curso  = document.getElementById('t-curso-bulk').value.trim();
+  if (!anos.length || !letras.length) {
+    document.getElementById('json-output-bulk').textContent = 'Active os checkboxes para gerar…';
+    return;
+  }
+  const docs = {};
+  anos.forEach(a => letras.forEach(l => {
+    const id = `${a}${l}`;
+    docs[id] = { id, nome:`${a}º${l}`, ano:a, letra:l, anoLetivo:'2025/2026', ...(curso && { curso }) };
+  }));
+  document.getElementById('json-output-bulk').innerHTML = syntaxHL(JSON.stringify(docs, null, 2));
+}
+
+// ── SYNTAX HIGHLIGHT ────────────────────────────────────────
+function syntaxHL(json) {
+  return json
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, m => {
+      if (/^"/.test(m)) {
+        if (/:$/.test(m)) return `<span class="json-key">${m}</span>`;
+        return `<span class="json-str">${m}</span>`;
+      }
+      if (/true|false/.test(m)) return `<span class="json-bool">${m}</span>`;
+      if (/null/.test(m))       return `<span class="json-null">${m}</span>`;
+      return `<span class="json-num">${m}</span>`;
+    });
+}
+
+// ── COPIAR JSON (horário) ────────────────────────────────────
+function copiarJSON() {
+  const turmaId   = document.getElementById('f-turma-id').value.trim();
+  const turmaNome = document.getElementById('f-turma-nome').value.trim();
+  const aulas = [];
+  document.querySelectorAll('.aula-card').forEach(card => {
+    const n = card.id.replace('aula-','');
+    aulas.push({
+      dia:        document.getElementById(`a${n}-dia`)?.value        || '',
+      hora:       document.getElementById(`a${n}-hora`)?.value       || '',
+      disciplina: document.getElementById(`a${n}-disciplina`)?.value || '',
+      sala:       document.getElementById(`a${n}-sala`)?.value       || '',
+      professor:  document.getElementById(`a${n}-professor`)?.value  || '',
+    });
+  });
+  copiarTexto(JSON.stringify({ turma: turmaNome || turmaId, aulas }, null, 2), 'btn-copy');
+}
+
+// ── COPIAR JSON (turma) ──────────────────────────────────────
+function copiarJSONTurma() {
+  const el = document.getElementById('json-output-turma');
+  copiarTexto(el.innerText, 'btn-copy-turma');
+}
+
+function copiarJSONBulk() {
+  const el = document.getElementById('json-output-bulk');
+  copiarTexto(el.innerText, 'btn-copy-bulk');
+}
+
+function copiarTexto(txt, btnId) {
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById(btnId);
+    btn.textContent = '✓ Copiado!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── LIMPAR FORM ─────────────────────────────────────────────
+function limparForm() {
+  document.getElementById('f-turma-id').value   = '';
+  document.getElementById('f-turma-nome').value = '';
+  document.getElementById('aulas-container').innerHTML = '';
+  document.getElementById('doc-id-val').textContent = '—';
+  document.getElementById('json-output').textContent = 'Preencha os campos acima para gerar o JSON…';
+  aulaCount = 0;
+}
+
+// ── PRÉ-PREENCHER TURMA ─────────────────────────────────────
+function preencherTurma(id, nome) {
+  limparForm();
+  document.getElementById('f-turma-id').value   = id;
+  document.getElementById('f-turma-nome').value = nome;
+  document.getElementById('doc-id-val').textContent = id;
+  // Cria uma aula por dia com slots de hora sequenciais
+  DIAS_OPCOES.forEach((dia, i) => {
+    adicionarAula({ dia, hora: SLOTS_HORA[i % SLOTS_HORA.length], disciplina: '', sala: '', professor: '' });
+  });
+  goStep(2);
+}
+
+// ── RENDERIZAR TURMAS SUGERIDAS ─────────────────────────────
+document.querySelectorAll('#turmas-sugeridas').forEach(tContainer => {
+  TURMAS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-outline';
+    btn.style.cssText = 'font-size:.78rem;padding:.4rem .9rem';
+    btn.textContent = t.nome;
+    btn.onclick = () => preencherTurma(t.id, t.nome);
+    tContainer.appendChild(btn);
+  });
+});
+
+// ── INIT ────────────────────────────────────────────────────
+adicionarAula({ dia:'Segunda', hora: SLOTS_HORA[0], disciplina:'Matemática A',    sala:'Sala 14', professor:'Prof. Silva'  });
+adicionarAula({ dia:'Segunda', hora: SLOTS_HORA[2], disciplina:'Física e Química',sala:'Lab 2',   professor:'Prof. Santos' });
+adicionarAula({ dia:'Terça',   hora: SLOTS_HORA[0], disciplina:'Português',       sala:'Sala 08', professor:'Prof. Nunes'  });
+gerarTodoJSON();
+</script>
+</body>
+</html>
